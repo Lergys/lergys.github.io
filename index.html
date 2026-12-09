@@ -538,6 +538,8 @@ label.typecode{cursor:pointer}
 .aerr{min-height:0;margin:2px 2px 0!important;color:#9b2c1a!important;font-size:14px!important}
 .aerr:empty{display:none} .aerr.ok{color:var(--forest-3)!important}
 .aforgot{margin-top:6px;font-size:14px;color:var(--ink-2)}
+.nologin{background:transparent!important;border:none!important;margin-top:6px;color:var(--ink-2)!important;font-size:14.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.aswitch{margin-top:2px;font-size:14.5px;color:var(--ink-2)} .aswitch b{color:var(--forest)}
 .hasacct{margin-top:10px;background:transparent!important;color:var(--forest)!important;border:1.5px solid rgba(18,53,43,.25)!important}
 .tabs.off{transform:translateY(calc(100% + 60px))}
 /* marca Lergys */
@@ -965,12 +967,14 @@ function onboarding(dir='in'){
         <h1>¿Lo puedo <em>comer</em>?</h1>
         <p>Escaneas el código de barras de un producto y te dice si lleva algo a lo que eres alérgico, mirando los ingredientes y las trazas.</p>
         <ol class="how">
-          <li><span class="n">1</span><span><b>Marcas tus alergias</b>Una vez. Se guardan en el móvil, no hace falta cuenta.</span></li>
+          <li><span class="n">1</span><span><b>Marcas tus alergias</b>Una vez. Con cuenta, las recuperas en cualquier móvil.</span></li>
           <li><span class="n">2</span><span><b>Escaneas el producto</b>Vale cualquier súper. Si no hay datos, puedes hacer foto a la etiqueta.</span></li>
           <li><span class="n">3</span><span><b>Ves si puedes comerlo y por qué</b>Con los ingredientes que dan problema marcados.</span></li>
         </ol>
-        <button class="btn lime block" onclick="step=1;onboarding()">Marcar mis alergias</button>
-        ${FB_CONFIG?'<button class="btn line block hasacct" onclick="accountSheet()">Ya tengo cuenta</button>':''}
+        ${FB_CONFIG?`<button class="btn lime block" onclick="accountSheet('login')">Iniciar sesión</button>
+        <button class="btn line block hasacct" onclick="accountSheet('signup')">Crear cuenta</button>
+        <button class="btn ghost block nologin" onclick="step=1;onboarding()">Marcar mis alergias sin iniciar sesión</button>`
+        :'<button class="btn lime block" onclick="step=1;onboarding()">Marcar mis alergias</button>'}
       </div></div>`;
     return;
   }
@@ -1668,6 +1672,8 @@ async function pullSync(){
     if(!location.hash.startsWith('#p=')) route();
   }
   pushSync();
+  /* Cuenta nueva (o sin datos) desde la bienvenida: seguimos con marcar las alergias */
+  if(!P || !P.ok_at){ if(!step) step=1; route() }
 }
 function refreshAcct(){
   const a=document.getElementById('acct'); if(a) a.innerHTML=acctInner();
@@ -1687,24 +1693,26 @@ async function logout(){
   if(!fb) return; await pushSync(); await fb.auth.signOut(fb.au); toast('Has cerrado sesión. Tus datos siguen en este móvil.');
 }
 const AUTH_ERR = {
-  'auth/invalid-credential':'El correo o la contraseña no son correctos.', 'auth/wrong-password':'La contraseña no es correcta.',
-  'auth/user-not-found':'No hay ninguna cuenta con ese correo. Pulsa «Crear cuenta».', 'auth/email-already-in-use':'Ya hay una cuenta con ese correo. Pulsa «Entrar».',
+  'auth/invalid-credential':'El correo o la contraseña no son correctos. Si aún no tienes cuenta, créala abajo.', 'auth/wrong-password':'La contraseña no es correcta.',
+  'auth/user-not-found':'No hay ninguna cuenta con ese correo. Créala abajo.', 'auth/email-already-in-use':'Ya hay una cuenta con ese correo. Inicia sesión abajo.',
   'auth/weak-password':'La contraseña tiene que tener al menos 6 caracteres.', 'auth/invalid-email':'Ese correo no parece válido.',
   'auth/missing-password':'Escribe la contraseña.', 'auth/too-many-requests':'Demasiados intentos. Espera un poco y vuelve a probar.',
   'auth/network-request-failed':'Sin conexión. Inténtalo de nuevo.', 'auth/popup-closed-by-user':'', 'auth/cancelled-popup-request':'',
   'auth/popup-blocked':'El navegador ha bloqueado la ventana de Google. Vuelve a pulsar el botón.',
 };
-function accountSheet(){
+function accountSheet(mode='login'){
   closeSheet();
+  const up = mode==='signup';
   const bg=document.createElement('div'); bg.className='sheet-bg'; bg.id='sheet';
-  bg.innerHTML=`<form class="sheet asheet" id="af" novalidate><h3>Tu cuenta Lergys</h3><p>Guarda tus alergias, tu historial y tu foto para recuperarlos en cualquier móvil.</p>
+  bg.innerHTML=`<form class="sheet asheet" id="af" novalidate><h3>${up?'Crear cuenta':'Iniciar sesión'}</h3><p>${up?'Gratis. Tus alergias, tu historial y tu foto se guardan en tu cuenta para recuperarlos en cualquier móvil.':'Entra para recuperar tus alergias y tu historial.'}</p>
     <button type="button" class="btn gbtn block" id="ag">${GLOGO}Continuar con Google</button>
     <div class="or"><span>o con tu correo</span></div>
     <input class="ain" id="ae" type="email" inputmode="email" autocomplete="email" placeholder="Correo electrónico" autocapitalize="off">
-    <input class="ain" id="ap" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6 caracteres)">
+    <input class="ain" id="ap" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="${up?'Contraseña (mínimo 6 caracteres)':'Contraseña'}">
     <p class="aerr" id="aer" role="alert"></p>
-    <div class="row"><button type="button" class="btn line" id="an">Crear cuenta</button><button class="btn forest" id="ai">Entrar</button></div>
-    <button type="button" class="btn ghost block aforgot" id="afg">¿Has olvidado la contraseña?</button></form>`;
+    <button class="btn forest block" id="ai">${up?'Crear cuenta':'Entrar'}</button>
+    ${up?'':'<button type="button" class="btn ghost block aforgot" id="afg">¿Has olvidado la contraseña?</button>'}
+    <button type="button" class="btn ghost block aswitch" id="asw">${up?'¿Ya tienes cuenta? <b>Inicia sesión</b>':'¿No tienes cuenta? <b>Créala gratis</b>'}</button></form>`;
   document.body.appendChild(bg);
   const $=id=>bg.querySelector('#'+id), er=$('aer');
   const say=(t,ok)=>{ er.textContent=t; er.classList.toggle('ok',!!ok) };
@@ -1716,9 +1724,9 @@ function accountSheet(){
     finally{ busy(false) } };
   const creds=()=>{ const e=$('ae').value.trim(), p=$('ap').value; if(!e){ throw {code:'auth/invalid-email'} } return [e,p] };
   $('ag').onclick=()=>run(F=>F.auth.signInWithPopup(F.au, new F.auth.GoogleAuthProvider()));
-  $('af').onsubmit=e=>{ e.preventDefault(); run(F=>{ const [m,p]=creds(); return F.auth.signInWithEmailAndPassword(F.au,m,p) }) };
-  $('an').onclick=()=>run(F=>{ const [m,p]=creds(); return F.auth.createUserWithEmailAndPassword(F.au,m,p) });
-  $('afg').onclick=async()=>{ const m=$('ae').value.trim(); if(!m) return say('Escribe tu correo arriba y vuelve a pulsar.');
+  $('af').onsubmit=e=>{ e.preventDefault(); run(F=>{ const [m,p]=creds(); return up ? F.auth.createUserWithEmailAndPassword(F.au,m,p) : F.auth.signInWithEmailAndPassword(F.au,m,p) }) };
+  $('asw').onclick=()=>accountSheet(up?'login':'signup');
+  if(!up) $('afg').onclick=async()=>{ const m=$('ae').value.trim(); if(!m) return say('Escribe tu correo arriba y vuelve a pulsar.');
     try{ const F=await loadFb(); await F.auth.sendPasswordResetEmail(F.au,m); say('Te hemos enviado un correo para cambiar la contraseña.',true) }
     catch(e){ const t=AUTH_ERR[e.code]; say(t||e.message) } };
   bg.onclick=e=>{ if(e.target===bg) closeSheet() };
