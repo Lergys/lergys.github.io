@@ -526,6 +526,8 @@ label.typecode{cursor:pointer}
 .tbar .tt{color:var(--cream)}
 .rhead .in{padding-top:14px}
 /* marca Lergys */
+.logo-mark{width:34px;height:34px;border-radius:9px;box-shadow:0 2px 8px -3px rgba(18,53,43,.35)}
+.hero .logo-mark{box-shadow:0 0 0 1.5px rgba(217,242,107,.5)}
 .brand .word{font-family:var(--serif);font-size:23px;font-weight:600;letter-spacing:-.02em;line-height:1}
 /* subir a Open Food Facts */
 .share{margin-top:16px;padding:18px;border-radius:20px;background:var(--forest);color:var(--cream)}
@@ -638,7 +640,7 @@ const USER  = svg('<circle cx="12" cy="8" r="3.6" stroke-width="2"/><path d="M5 
 const BOLT  = svg('<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z" stroke-width="2"/>');
 const CLOSE = svg('<path d="M6 6l12 12M18 6 6 18"/>');
 const BOX   = svg('<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z" stroke-width="1.6"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9" stroke-width="1.6"/>');
-const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><rect x="2" y="5" width="28" height="22" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10v12M11 10v12M14.5 10v12" stroke="currentColor" stroke-width="1.8" opacity=".55"/><path d="M17 16.4l3 3 5.5-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const LOGO = `<img src="iconos/logo-96.png" alt="" class="logo-mark">`;
 
 /* ---------- utilidades ---------- */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
