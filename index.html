@@ -543,6 +543,7 @@ label.typecode{cursor:pointer}
 .aswitch{margin-top:2px;font-size:14.5px;color:var(--ink-2)} .aswitch b{color:var(--forest)}
 .hasacct{margin-top:10px;background:transparent!important;color:var(--forest)!important;border:1.5px solid rgba(18,53,43,.25)!important}
 .tabs.off{transform:translateY(calc(100% + 60px))}
+.verd h2{font-size:clamp(23px,6.4vw,29px)!important;line-height:1.08}
 /* marca Lergys */
 .logo-mark{width:34px;height:34px;border-radius:9px;box-shadow:0 2px 8px -3px rgba(18,53,43,.35)}
 .hero .logo-mark{box-shadow:0 0 0 1.5px rgba(217,242,107,.5)}
@@ -894,11 +895,12 @@ function analyze(p, u){
   return {s, why, all, txtC, txtT, hasData, ocr:!!ocr, txtOk, itOk, ingr};
 }
 const VERD = {
-  ok:     {h:'Puedes comerlo', i:CHECK, l:'Apto para ti'},
-  check:  {h:'Parece que sí',  i:BANG,  l:'Revísalo tú'},
-  warn:   {h:'Con cuidado',    i:BANG,  l:'Solo trazas'},
-  bad:    {h:'No lo comas',    i:CROSS, l:'No apto'},
-  unknown:{h:'No lo sabemos',  i:'?',   l:'Faltan datos'},
+  /* Textos prudentes: la app dice lo que ha encontrado, no si se puede comer */
+  ok:     {h:'No encontramos tus alérgenos', i:CHECK, l:'No encontrados'},
+  check:  {h:'No los vemos en la foto',      i:BANG,  l:'Revísalo tú'},
+  warn:   {h:'Puede tener trazas',           i:BANG,  l:'Trazas'},
+  bad:    {h:'Contiene tus alérgenos',       i:CROSS, l:'Los contiene'},
+  unknown:{h:'Faltan datos',                 i:'?',   l:'Faltan datos'},
 };
 
 /* ==========================================================================
@@ -977,7 +979,7 @@ function onboarding(dir='in'){
         <ol class="how">
           <li><span class="n">1</span><span><b>Marcas tus alergias</b>Una vez. Con cuenta, las recuperas en cualquier móvil.</span></li>
           <li><span class="n">2</span><span><b>Escaneas el producto</b>Vale cualquier súper. Si no hay datos, puedes hacer foto a la etiqueta.</span></li>
-          <li><span class="n">3</span><span><b>Ves si puedes comerlo y por qué</b>Con los ingredientes que dan problema marcados.</span></li>
+          <li><span class="n">3</span><span><b>Ves si lleva tus alérgenos y dónde</b>Con los ingredientes que dan problema marcados.</span></li>
         </ol>
         ${FB_CONFIG?`<button class="btn lime block" onclick="accountSheet('login')">Iniciar sesión</button>
         <button class="btn line block hasacct" onclick="accountSheet('signup')">Crear cuenta</button>
@@ -1028,7 +1030,7 @@ function bindTiles(on){
 }
 function choices(tr){
   return `<div id="choices">
-    <button class="choice ${!tr?'sel':''}" data-v="0"><b>Evito también las trazas</b><span>Si pone “puede contener” algo tuyo, márcalo como no apto. Es lo más prudente si tu alergia es grave.</span></button>
+    <button class="choice ${!tr?'sel':''}" data-v="0"><b>Evito también las trazas</b><span>Si pone “puede contener” algo tuyo, márcalo en rojo. Es lo más prudente si tu alergia es grave.</span></button>
     <button class="choice ${tr?'sel':''}" data-v="1"><b>Tolero las trazas</b><span>Me valen los productos que solo “pueden contener trazas”. Saldrán en naranja, como aviso.</span></button>
   </div>`;
 }
@@ -1086,7 +1088,7 @@ function histRow(p,i){
   return `<a href="#p=${esc(p.code)}" style="--i:${i}"><span class="thumb" style="${p.img?`background-image:url('${esc(p.img)}')`:''}">${p.img?'':BOX}<span class="dot ${r.s}">${r.s==='unknown'?'<b style="font-size:11px">?</b>':v.i}</span></span><span class="t"><b>${esc(p.name||'Producto '+p.code)}</b><span class="${r.s}">${v.l}${r.why[0]?` · ${r.why[0].b.replace(/<[^>]+>/g,'').toLowerCase()}`:''}</span></span></a>`;
 }
 /* Historial con filtros y agrupado por día */
-const FILT = [['all','Todos'],['ok','Aptos'],['warn','Con cuidado'],['bad','No aptos'],['unknown','Sin datos']];
+const FILT = [['all','Todos'],['ok','No encontrados'],['warn','Trazas'],['bad','Los contienen'],['unknown','Sin datos']];
 const inFilt = (f,s) => f==='all' || s===f || (f==='warn' && s==='check');
 let histFilter='all';
 function dayLabel(t){
@@ -1366,9 +1368,9 @@ function result(p){
   const r=analyze(p,P), v=VERD[r.s];
   const canOcr = r.s==='unknown' && p.iimg && !p.ocrTried;
   const sub = {
-    ok: `No lleva nada de lo que evitas${P.traces?'':', ni en trazas'}.`,
+    ok: `Según los datos del producto${P.traces?'':', tampoco en trazas'}. Comprueba siempre la etiqueta.`,
     check: 'Hemos leído la foto de la etiqueta y no vemos nada de lo tuyo, pero la lectura automática puede equivocarse.',
-    warn: 'No lo lleva como ingrediente, pero puede tener trazas.',
+    warn: 'No aparecen como ingrediente, pero el producto avisa de que puede contenerlos.',
     bad: '',
     unknown: canOcr ? 'Faltan los ingredientes en texto, pero hay una foto de la etiqueta. La estamos leyendo…'
       : !r.hasData ? 'Este producto no tiene ingredientes ni alérgenos registrados.' : !r.ingr && !p.it?.length ? 'Solo tenemos la lista de alérgenos, no los ingredientes completos.' : 'Los ingredientes están en un idioma que no sabemos leer bien.',
@@ -1556,7 +1558,7 @@ function notFound(code, offline, err){
    Perfil
    ========================================================================== */
 const markSaved=()=>{ saveP(); const s=document.getElementById('saved'); if(s){ s.classList.add('on'); clearTimeout(s._t); s._t=setTimeout(()=>s.classList.remove('on'),1400) } };
-const TR_TXT = t => t ? 'Los productos que solo «pueden contener» algo tuyo saldrán en naranja.' : 'Si pone «puede contener» algo tuyo, saldrá como no apto.';
+const TR_TXT = t => t ? 'Los productos que solo «pueden contener» algo tuyo saldrán en naranja.' : 'Si pone «puede contener» algo tuyo, saldrá en rojo, como si los contuviera.';
 function allergiesPage(){
   theme('light'); window.scrollTo(0,0);
   root.innerHTML = `<div class="page profile">
@@ -1592,8 +1594,8 @@ function profile(){
       </div></div>
       <div class="stats">
         <div><b>${hist.length}</b><span>Escaneados</span></div>
-        <div class="ok"><b>${hist.filter(s=>s==='ok').length}</b><span>Aptos</span></div>
-        <div class="bad"><b>${hist.filter(s=>s==='bad').length}</b><span>No aptos</span></div>
+        <div class="ok"><b>${hist.filter(s=>s==='ok').length}</b><span>Sin encontrar</span></div>
+        <div class="bad"><b>${hist.filter(s=>s==='bad').length}</b><span>Los contienen</span></div>
       </div>
       <div class="sec">Mis alergias<button onclick="go('alergias')">Editar</button></div>
       <div class="chips">${P.allergens.map(k=>`<span class="chip">${icon(k)}${esc(ALG_BY[k].n)}</span>`).join('')}${(P.extras||[]).map(x=>`<span class="chip">${icon('otro')}${esc(x)}</span>`).join('')}<span class="chip soft">${P.traces?'Toleras trazas':'Sin trazas'}</span></div>
