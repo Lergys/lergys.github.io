@@ -525,6 +525,21 @@ label.typecode{cursor:pointer}
 .tbar .back{color:var(--lime)}
 .tbar .tt{color:var(--cream)}
 .rhead .in{padding-top:14px}
+/* cuenta */
+.acct{display:flex;flex-direction:column;gap:14px}
+.acrow{display:flex;gap:12px;align-items:flex-start}
+.acrow svg{width:26px;height:26px;flex:none;color:var(--forest-3)}
+.acrow b{display:block;font-size:15.5px;word-break:break-all} .acrow span{display:block;color:var(--ink-2);font-size:14px;margin-top:2px}
+.asheet .gbtn{background:#fff;color:#1f1f1f;border:1px solid var(--line-2);font-weight:600}
+.asheet .or{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:var(--ink-3);font-size:13px}
+.asheet .or::before,.asheet .or::after{content:"";flex:1;height:1px;background:var(--line)}
+.ain{width:100%;background:var(--card);border:1px solid var(--line-2);border-radius:12px;padding:13px 14px;font-size:16px;margin-bottom:8px;color:var(--ink)}
+.ain:focus{outline:none;border-color:var(--forest-3)}
+.aerr{min-height:0;margin:2px 2px 0!important;color:#9b2c1a!important;font-size:14px!important}
+.aerr:empty{display:none} .aerr.ok{color:var(--forest-3)!important}
+.aforgot{margin-top:6px;font-size:14px;color:var(--ink-2)}
+.hasacct{margin-top:10px;background:transparent!important;color:var(--forest)!important;border:1.5px solid rgba(18,53,43,.25)!important}
+.tabs.off{transform:translateY(calc(100% + 60px))}
 /* marca Lergys */
 .logo-mark{width:34px;height:34px;border-radius:9px;box-shadow:0 2px 8px -3px rgba(18,53,43,.35)}
 .hero .logo-mark{box-shadow:0 0 0 1.5px rgba(217,242,107,.5)}
@@ -650,8 +665,8 @@ const names = ks => listY(ks.map(k=>ALG_BY[k] ? ALG_BY[k].n.toLowerCase() : k));
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const L = {
   get(k,d){ try{ return JSON.parse(localStorage.getItem('cs.'+k)) ?? d }catch{ return d } },
-  set(k,v){ try{ localStorage.setItem('cs.'+k, JSON.stringify(v)) }catch{} },
-  del(k){ localStorage.removeItem('cs.'+k) },
+  set(k,v){ try{ localStorage.setItem('cs.'+k, JSON.stringify(v)) }catch{} touched(k) },
+  del(k){ localStorage.removeItem('cs.'+k); touched(k) },
 };
 const root = document.getElementById('root');
 function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2800) }
@@ -670,6 +685,7 @@ function setPhoto(f){
     c.getContext('2d').drawImage(img,(img.naturalWidth-n)/2,(img.naturalHeight-n)/2,n,n,0,0,S,S);
     URL.revokeObjectURL(url);
     try{ localStorage.setItem('cs.foto', JSON.stringify(c.toDataURL('image/jpeg',.85))) }catch{ return toast('No se ha podido guardar la foto') }
+    touched('foto');
     updTabPhoto(); if(location.hash==='#perfil') profile(); toast('Foto de perfil guardada');
   };
   img.onerror=()=>{ URL.revokeObjectURL(url); toast('No se ha podido abrir esa imagen') };
@@ -949,11 +965,12 @@ function onboarding(dir='in'){
         <h1>¿Lo puedo <em>comer</em>?</h1>
         <p>Escaneas el código de barras de un producto y te dice si lleva algo a lo que eres alérgico, mirando los ingredientes y las trazas.</p>
         <ol class="how">
-          <li><span class="n">1</span><span><b>Marcas tus alergias</b>Una vez. Se guardan en el móvil, no hay cuenta.</span></li>
+          <li><span class="n">1</span><span><b>Marcas tus alergias</b>Una vez. Se guardan en el móvil, no hace falta cuenta.</span></li>
           <li><span class="n">2</span><span><b>Escaneas el producto</b>Vale cualquier súper. Si no hay datos, puedes hacer foto a la etiqueta.</span></li>
           <li><span class="n">3</span><span><b>Ves si puedes comerlo y por qué</b>Con los ingredientes que dan problema marcados.</span></li>
         </ol>
         <button class="btn lime block" onclick="step=1;onboarding()">Marcar mis alergias</button>
+        ${FB_CONFIG?'<button class="btn line block hasacct" onclick="accountSheet()">Ya tengo cuenta</button>':''}
       </div></div>`;
     return;
   }
@@ -1559,7 +1576,7 @@ function profile(){
         <button class="avwrap" onclick="pickPhoto()" aria-label="Cambiar foto de perfil"><div class="avatar" id="avt">${f?`<img src="${f}" alt="">`:nm?esc(nm[0].toUpperCase()):USER_T}</div><span class="avcam">${CAMBIG}</span></button>
         ${f?'<button class="avrm" onclick="rmPhoto()">Quitar foto</button>':''}
         <input class="nmin" id="nm" value="${esc(nm)}" placeholder="Tu nombre" maxlength="30" autocomplete="given-name" enterkeyhint="done">
-        <div class="small muted">Tus datos se quedan en este móvil</div>
+        <div class="small muted" id="pfsub">${pfSub()}</div>
       </div></div>
       <div class="stats">
         <div><b>${hist.length}</b><span>Escaneados</span></div>
@@ -1568,8 +1585,10 @@ function profile(){
       </div>
       <div class="sec">Mis alergias<button onclick="go('alergias')">Editar</button></div>
       <div class="chips">${P.allergens.map(k=>`<span class="chip">${icon(k)}${esc(ALG_BY[k].n)}</span>`).join('')}${(P.extras||[]).map(x=>`<span class="chip">${icon('otro')}${esc(x)}</span>`).join('')}<span class="chip soft">${P.traces?'Toleras trazas':'Sin trazas'}</span></div>
+      
+      ${acctHtml()}
       <div class="sec">Privacidad</div>
-      <div class="card small" style="color:var(--ink-2)">No hay cuenta ni servidor propio: tus alergias y tu historial están solo en este navegador. Para buscar un producto solo se envía su código de barras a Open Food Facts.</div>
+      <div class="card small" style="color:var(--ink-2)">${FB_CONFIG?'Sin cuenta, tus alergias y tu historial están solo en este móvil. Si inicias sesión, se guardan también en tu cuenta (en Firebase, de Google) para que los recuperes en otro móvil; nadie más puede verlos.':'No hay cuenta ni servidor propio: tus alergias y tu historial están solo en este navegador.'} Para buscar un producto solo se envía su código de barras a Open Food Facts.</div>
       <button class="btn line block danger" style="margin-top:22px" onclick="wipe()">Borrar mis datos</button>
       <p class="foot-note">Lergys · datos de Open Food Facts</p>
     </div>`;
@@ -1579,11 +1598,124 @@ function profile(){
   ni.onchange=()=>{ P.name=ni.value.trim(); markSaved() };
   ni.onkeydown=e=>{ if(e.key==='Enter') ni.blur() };
 }
-function wipe(){
-  if(!confirm('Se borrarán tus alergias y la lista de productos escaneados de este móvil. ¿Seguir?')) return;
+async function wipe(){
+  if(!confirm(user?'Se borrarán tus alergias y tu historial de este móvil y de tu cuenta, y se cerrará la sesión. ¿Seguir?':'Se borrarán tus alergias y la lista de productos escaneados de este móvil. ¿Seguir?')) return;
+  if(user && fb){ clearTimeout(syncT); try{ await fb.fs.deleteDoc(userDoc()) }catch{} await fb.auth.signOut(fb.au) }
   ['perfil','historial','borrador','foto'].forEach(L.del); updTabPhoto(); P=null; draft={allergens:[],traces:false,extras:[]}; step=0; histFilter='all';
   history.replaceState(null,'',location.pathname); route(); toast('Datos borrados');
 }
+
+/* ==========================================================================
+   Cuenta (opcional): iniciar sesión con correo o con Google (Firebase)
+   Sin cuenta todo sigue en el móvil. Con cuenta, alergias, historial y foto
+   se guardan también en la nube (Firestore, documento users/{uid}) para
+   recuperarlos en otro móvil. Firebase solo se descarga si hace falta.
+   ========================================================================== */
+const FB_CONFIG = null;   // configuración del proyecto de Firebase (apiKey, authDomain, projectId, appId…)
+const FBU = 'https://www.gstatic.com/firebasejs/11.0.2/';
+let fb=null, fbP=null, user=null, syncT=0;
+function loadFb(){
+  if(!FB_CONFIG) return Promise.reject(new Error('Las cuentas aún no están activadas.'));
+  return fbP ||= (async()=>{
+    const [app, auth, fs] = await Promise.all(['firebase-app','firebase-auth','firebase-firestore'].map(m=>import(FBU+m+'.js')));
+    const a=app.initializeApp(FB_CONFIG), au=auth.getAuth(a); au.languageCode='es';
+    fb={auth, fs, au, db:fs.getFirestore(a)};
+    await new Promise(ok=>{ let first=true; auth.onAuthStateChanged(au, u=>{
+      const prev=user; user=u;
+      if(u) L.set('uid', u.uid); else L.del('uid');
+      if(u && (!prev || prev.uid!==u.uid)) pullSync();
+      refreshAcct();
+      if(first){ first=false; ok() }
+    }) });
+    return fb;
+  })().catch(e=>{ fbP=null; throw e });
+}
+/* Cada cambio en perfil, historial o foto se sube (agrupado) unos segundos después */
+function touched(k){
+  if(!['perfil','historial','foto'].includes(k)) return;
+  localStorage.setItem('cs.mod', String(Date.now()));
+  try{ if(user){ clearTimeout(syncT); syncT=setTimeout(pushSync, 1500) } }catch{}   // antes de cargar esta parte del código aún no hay cuenta
+}
+const userDoc = () => fb.fs.doc(fb.db, 'users', user.uid);
+async function pushSync(){
+  if(!user || !fb || !P) return;
+  const data={perfil:P, historial:L.get('historial',[]), foto:foto()};
+  try{ await fb.fs.setDoc(userDoc(), {d:JSON.stringify(data), t:+(localStorage.getItem('cs.mod')||Date.now())}) }catch(e){ console.warn('sync', e) }
+}
+async function pullSync(){
+  let snap; try{ snap=await fb.fs.getDoc(userDoc()) }catch(e){ return console.warn('sync', e) }
+  if(snap.exists()){
+    let c={}; try{ c=JSON.parse(snap.data().d||'{}') }catch{}
+    const mod=+(localStorage.getItem('cs.mod')||0), cloudNewer=(snap.data().t||0)>mod;
+    if(c.perfil && (!P || !P.ok_at || cloudNewer)){
+      P=c.perfil; localStorage.setItem('cs.perfil', JSON.stringify(P)); L.del('borrador');
+      if(c.foto) localStorage.setItem('cs.foto', JSON.stringify(c.foto)); else if(cloudNewer) L.del('foto');
+    }
+    /* Historial: se juntan los dos, sin repetir, lo más reciente primero */
+    const all=[...(c.historial||[]), ...L.get('historial',[])], by={};
+    all.forEach(p=>{ if(p && p.code && (!by[p.code] || (p.seen||0)>(by[p.code].seen||0))) by[p.code]=p });
+    localStorage.setItem('cs.historial', JSON.stringify(Object.values(by).sort((a,b)=>(b.seen||0)-(a.seen||0)).slice(0,60)));
+    updTabPhoto();
+    if(!location.hash.startsWith('#p=')) route();
+  }
+  pushSync();
+}
+function refreshAcct(){
+  const a=document.getElementById('acct'); if(a) a.innerHTML=acctInner();
+  const s=document.getElementById('pfsub'); if(s) s.textContent=pfSub();
+}
+const pfSub = () => user ? 'Sincronizado con tu cuenta' : 'Tus datos se quedan en este móvil';
+const CLOUD = svg('<path d="M7 18.5h10.2a4.3 4.3 0 0 0 .6-8.56A6 6 0 0 0 6.3 9.1 4.7 4.7 0 0 0 7 18.5z" stroke-width="1.9"/>');
+const GLOGO = `<svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3a7.2 7.2 0 0 1-10.8-3.8h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.2 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.2 6.6l4 3.1A7.2 7.2 0 0 1 12 4.8z"/></svg>`;
+function acctInner(){
+  if(user) return `<div class="acrow">${CLOUD}<div><b>${esc(user.email||user.displayName||'Tu cuenta')}</b><span>Tus alergias, historial y foto se guardan en tu cuenta.</span></div></div>
+    <button class="btn line block" onclick="logout()">Cerrar sesión</button>`;
+  return `<div class="acrow">${CLOUD}<div><b>Guarda tus datos en la nube</b><span>Crea una cuenta gratis para no perder tus alergias ni tu historial si cambias de móvil.</span></div></div>
+    <button class="btn forest block" onclick="accountSheet()">Iniciar sesión o crear cuenta</button>`;
+}
+const acctHtml = () => FB_CONFIG ? `<div class="sec">Cuenta</div><div class="card acct" id="acct">${acctInner()}</div>` : '';
+async function logout(){
+  if(!fb) return; await pushSync(); await fb.auth.signOut(fb.au); toast('Has cerrado sesión. Tus datos siguen en este móvil.');
+}
+const AUTH_ERR = {
+  'auth/invalid-credential':'El correo o la contraseña no son correctos.', 'auth/wrong-password':'La contraseña no es correcta.',
+  'auth/user-not-found':'No hay ninguna cuenta con ese correo. Pulsa «Crear cuenta».', 'auth/email-already-in-use':'Ya hay una cuenta con ese correo. Pulsa «Entrar».',
+  'auth/weak-password':'La contraseña tiene que tener al menos 6 caracteres.', 'auth/invalid-email':'Ese correo no parece válido.',
+  'auth/missing-password':'Escribe la contraseña.', 'auth/too-many-requests':'Demasiados intentos. Espera un poco y vuelve a probar.',
+  'auth/network-request-failed':'Sin conexión. Inténtalo de nuevo.', 'auth/popup-closed-by-user':'', 'auth/cancelled-popup-request':'',
+  'auth/popup-blocked':'El navegador ha bloqueado la ventana de Google. Vuelve a pulsar el botón.',
+};
+function accountSheet(){
+  closeSheet();
+  const bg=document.createElement('div'); bg.className='sheet-bg'; bg.id='sheet';
+  bg.innerHTML=`<form class="sheet asheet" id="af" novalidate><h3>Tu cuenta Lergys</h3><p>Guarda tus alergias, tu historial y tu foto para recuperarlos en cualquier móvil.</p>
+    <button type="button" class="btn gbtn block" id="ag">${GLOGO}Continuar con Google</button>
+    <div class="or"><span>o con tu correo</span></div>
+    <input class="ain" id="ae" type="email" inputmode="email" autocomplete="email" placeholder="Correo electrónico" autocapitalize="off">
+    <input class="ain" id="ap" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6 caracteres)">
+    <p class="aerr" id="aer" role="alert"></p>
+    <div class="row"><button type="button" class="btn line" id="an">Crear cuenta</button><button class="btn forest" id="ai">Entrar</button></div>
+    <button type="button" class="btn ghost block aforgot" id="afg">¿Has olvidado la contraseña?</button></form>`;
+  document.body.appendChild(bg);
+  const $=id=>bg.querySelector('#'+id), er=$('aer');
+  const say=(t,ok)=>{ er.textContent=t; er.classList.toggle('ok',!!ok) };
+  const busy=b=>bg.querySelectorAll('button').forEach(x=>x.disabled=b);
+  loadFb().catch(e=>say(e.message||'No se ha podido conectar.'));
+  const run=async f=>{ say(''); busy(true);
+    try{ const F=await loadFb(); await f(F); closeSheet(); toast('Sesión iniciada'); }
+    catch(e){ const m=AUTH_ERR[e.code]; say(m!==undefined ? m : (e.message||'Algo ha fallado.')) }
+    finally{ busy(false) } };
+  const creds=()=>{ const e=$('ae').value.trim(), p=$('ap').value; if(!e){ throw {code:'auth/invalid-email'} } return [e,p] };
+  $('ag').onclick=()=>run(F=>F.auth.signInWithPopup(F.au, new F.auth.GoogleAuthProvider()));
+  $('af').onsubmit=e=>{ e.preventDefault(); run(F=>{ const [m,p]=creds(); return F.auth.signInWithEmailAndPassword(F.au,m,p) }) };
+  $('an').onclick=()=>run(F=>{ const [m,p]=creds(); return F.auth.createUserWithEmailAndPassword(F.au,m,p) });
+  $('afg').onclick=async()=>{ const m=$('ae').value.trim(); if(!m) return say('Escribe tu correo arriba y vuelve a pulsar.');
+    try{ const F=await loadFb(); await F.auth.sendPasswordResetEmail(F.au,m); say('Te hemos enviado un correo para cambiar la contraseña.',true) }
+    catch(e){ const t=AUTH_ERR[e.code]; say(t||e.message) } };
+  bg.onclick=e=>{ if(e.target===bg) closeSheet() };
+}
+/* Si ya habías iniciado sesión, se recupera la sesión al abrir la app */
+if(FB_CONFIG && L.get('uid')) loadFb().catch(()=>{});
 
 route();
 </script>
