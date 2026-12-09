@@ -1,6 +1,6 @@
 {
-  "name": "comprasegura · escáner de alérgenos",
-  "short_name": "comprasegura",
+  "name": "Lergys · escáner de alérgenos",
+  "short_name": "Lergys",
   "description": "Escanea el código de barras de un producto del súper y mira si lo puedes comer según tus alergias, trazas incluidas.",
   "id": "./",
   "start_url": "./",

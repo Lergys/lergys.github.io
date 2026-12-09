@@ -1,4 +1,4 @@
-# comprasegura · ¿lo puedo comer?
+# Lergys · ¿lo puedo comer?
 
 App web para alérgicos: escaneas el **código de barras** de un producto del supermercado (Mercadona, Carrefour, Lidl, Dia… cualquiera) y te dice al momento si lo puedes comer según tus alergias, **y por qué**, trazas incluidas.
 

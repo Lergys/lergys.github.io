@@ -9,8 +9,8 @@
 <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="comprasegura">
-<title>comprasegura · ¿lo puedo comer?</title>
+<meta name="apple-mobile-web-app-title" content="Lergys">
+<title>Lergys · ¿lo puedo comer?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
@@ -525,6 +525,21 @@ label.typecode{cursor:pointer}
 .tbar .back{color:var(--lime)}
 .tbar .tt{color:var(--cream)}
 .rhead .in{padding-top:14px}
+/* marca Lergys */
+.brand .word{font-family:var(--serif);font-size:23px;font-weight:600;letter-spacing:-.02em;line-height:1}
+/* subir a Open Food Facts */
+.share{margin-top:16px;padding:18px;border-radius:20px;background:var(--forest);color:var(--cream)}
+.share .shtop{display:flex;gap:12px;align-items:flex-start}
+.share .shtop>svg{width:26px;height:26px;flex:none;color:var(--lime);margin-top:2px}
+.share .shtop b{display:block;font-family:var(--serif);font-size:20px;font-weight:500;line-height:1.2}
+.share .shtop span{display:block;color:rgba(245,241,232,.75);font-size:14px;margin-top:4px}
+.share ol{margin:14px 0 16px;padding-left:22px;font-size:14px;color:rgba(245,241,232,.85)}
+.share ol li{margin-bottom:6px} .share ol b{color:var(--lime);font-weight:600}
+.share .btn svg{width:18px;height:18px}
+.share .btn.line{background:transparent;color:var(--cream);border-color:rgba(245,241,232,.3)}
+.share .btn.forest{background:var(--lime);color:var(--forest)}
+.share .btn.forest svg{color:var(--forest)}
+.share .small{margin:12px 2px 0;color:rgba(245,241,232,.6);font-size:12.5px}
 /* fecha de la lista de ingredientes y comprobar con la etiqueta */
 .idate{display:flex;gap:12px;align-items:flex-start;margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid rgba(18,53,43,.1);color:var(--ink)}
 .idate svg{width:22px;height:22px;flex:none;color:var(--forest-3);margin-top:1px}
@@ -560,7 +575,7 @@ label.typecode{cursor:pointer}
 
 <script>
 /* ==========================================================================
-   comprasegura · escáner de alérgenos para productos del supermercado.
+   Lergys · escáner de alérgenos para productos del supermercado.
    App independiente: no usa cuentas ni servidor propio. El perfil se guarda
    solo en este móvil; los datos de los productos vienen de Open Food Facts
    (base de datos abierta y colaborativa). A Open Food Facts solo se le envía
@@ -659,7 +674,7 @@ function setPhoto(f){
   img.src=url;
 }
 function rmPhoto(){ L.del('foto'); updTabPhoto(); profile() }
-const brandHtml = () => `<a class="brand" href="#" onclick="event.preventDefault();go('')">${LOGO}<span class="word">comprasegura</span></a>`;
+const brandHtml = () => `<a class="brand" href="#" onclick="event.preventDefault();go('')">${LOGO}<span class="word">lergys</span></a>`;
 
 /* Perfil: solo en este móvil */
 let P = L.get('perfil', null);                   // {allergens:[], traces:bool, extras:[], ok_at}
@@ -1355,13 +1370,14 @@ function result(p){
       <h4>Ingredientes</h4>
       ${ingrHtml}
       ${r.s==='unknown' || r.ocr || !p.local ? ocrPanel(p, r) : ''}
+      ${p.local && p.ocr ? shareOffHtml(p) : ''}
       <div class="disc"><span>ⓘ</span><span>${p.local?'Este producto no está en la base de datos: el resultado sale solo de tu foto.':`Datos de <a href="https://es.openfoodfacts.org/producto/${esc(p.code)}" target="_blank" rel="noopener">Open Food Facts</a>, una base de datos abierta que rellenan los propios consumidores. Pueden estar incompletos o ser de una receta antigua.`} <b>Comprueba siempre la etiqueta del envase.</b>${p.local?'':' Si ves un error, puedes corregirlo allí.'}</span></div>
       <div class="meta"><span>Código ${esc(p.code)}</span>${p.mod?`<span>Datos actualizados el ${esc(new Date(p.mod*1000).toLocaleDateString('es-ES'))}</span>`:''}</div>
     </div>
     </div>
 `;
   enter();
-  bindOcr(p);
+  bindOcr(p); bindShare(p);
   if(canOcr) runOcr(p, p.iimg.replace(/\.\d+\.jpg$/, '.full.jpg'), 'off');
   if(!reduceMotion() && navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(r.s==='ok'?[10,40,10]:r.s==='bad'?[60]:[25]);
 }
@@ -1369,6 +1385,26 @@ function result(p){
 /* ==========================================================================
    Leer la foto de la etiqueta de ingredientes (OCR con Tesseract, se descarga la primera vez)
    ========================================================================== */
+/* Producto que no está en Open Food Facts: invitar a subirlo allí para que les salga a todos.
+   Se sube desde la web de Open Food Facts con tu cuenta (gratis); su comunidad lo revisa. */
+function shareOffHtml(p){
+  return `<div class="share">
+    <div class="shtop">${UPI}<div><b>Súbelo para que les salga a todos</b><span>Este producto no está en Open Food Facts, la base de datos que usa la app. Si lo añades, la próxima persona que lo escanee verá sus ingredientes.</span></div></div>
+    <ol>
+      <li><b>Copia los ingredientes</b> que hemos leído de tu foto (revísalos antes de pegarlos).</li>
+      <li><b>Ábrelo en Open Food Facts</b>, entra con tu cuenta (es gratis) y sube las fotos del frente y de los ingredientes.</li>
+    </ol>
+    <button class="btn line block" id="shCopy">${COPYI}Copiar ingredientes</button>
+    <a class="btn forest block" style="margin-top:8px" href="https://es.openfoodfacts.org/cgi/product.pl?type=add&code=${esc(p.code)}" target="_blank" rel="noopener">${UPI}Añadirlo a Open Food Facts</a>
+    <p class="small">Lo que se sube lo revisa la comunidad de Open Food Facts. Los productos con datos completos y revisados aparecen como verificados.</p>
+  </div>`;
+}
+function bindShare(p){
+  const b=document.getElementById('shCopy'); if(!b) return;
+  b.onclick=async()=>{ try{ await navigator.clipboard.writeText(p.ocr); toast('Ingredientes copiados') }catch{ toast('No se ha podido copiar') } };
+}
+const UPI = svg('<path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5" stroke-width="2"/><path d="M4.5 14.5v3.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3.5" stroke-width="2"/>');
+const COPYI = svg('<rect x="8.5" y="8.5" width="11" height="11" rx="2.2" stroke-width="1.9"/><path d="M15.5 8.5V6.7a2.2 2.2 0 0 0-2.2-2.2H6.7a2.2 2.2 0 0 0-2.2 2.2v6.6a2.2 2.2 0 0 0 2.2 2.2h1.8" stroke-width="1.9"/>');
 function ocrPanel(p, r){
   if(r.s!=='unknown' && !r.ocr) return `<div class="ocrbox" id="ocrbox">
     <p id="ocrMsg"><b>¿Tu envase dice lo mismo?</b> Las fichas a veces se quedan anticuadas. Haz una foto de la lista de ingredientes y la comprobamos con lo que pone de verdad.</p>
@@ -1533,7 +1569,7 @@ function profile(){
       <div class="sec">Privacidad</div>
       <div class="card small" style="color:var(--ink-2)">No hay cuenta ni servidor propio: tus alergias y tu historial están solo en este navegador. Para buscar un producto solo se envía su código de barras a Open Food Facts.</div>
       <button class="btn line block danger" style="margin-top:22px" onclick="wipe()">Borrar mis datos</button>
-      <p class="foot-note">comprasegura · datos de Open Food Facts</p>
+      <p class="foot-note">Lergys · datos de Open Food Facts</p>
     </div>`;
   enter();
   const ni=document.getElementById('nm'), av=document.getElementById('avt');
