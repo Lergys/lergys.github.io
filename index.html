@@ -144,7 +144,8 @@ a{color:inherit}
 .bigscan span{display:block;color:rgba(245,241,232,.72);font-size:15px;margin-top:6px}
 .bigscan .go{display:inline-flex;align-items:center;gap:8px;margin-top:18px;background:var(--lime);color:var(--forest);border-radius:99px;padding:11px 18px;font-weight:700;font-size:15px}
 .typecode{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;font-weight:600;color:var(--ink-2);text-align:left}
-.typecode svg{width:22px;height:22px;color:var(--forest)}
+.typecode svg{width:22px;height:22px;color:var(--forest);flex:none}
+label.typecode{cursor:pointer;margin-top:8px}
 .mine{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:18px;font-size:13.5px;color:var(--ink-2)}
 .mine .pill{display:inline-flex;align-items:center;gap:5px;background:#ebe5d8;border-radius:99px;padding:4px 10px 4px 6px;font-weight:600}
 .mine .pill .ico{width:16px;height:16px}
@@ -157,11 +158,11 @@ a{color:inherit}
 .thumb svg{width:22px;height:22px}
 .thumb .dot{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;border:2.5px solid var(--cream);display:grid;place-items:center;color:#fff}
 .thumb .dot svg{width:11px;height:11px}
-.dot.ok{background:var(--ok)} .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad)} .dot.unknown{background:var(--ink-3)}
+.dot.ok{background:var(--ok)} .dot.warn,.dot.check{background:var(--warn)} .dot.bad{background:var(--bad)} .dot.unknown{background:var(--ink-3)}
 .hist .t{flex:1;min-width:0}
 .hist .t b{display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hist .t span{font-size:13px;font-weight:600}
-.hist .t span.ok{color:var(--ok)} .hist .t span.warn{color:var(--warn)} .hist .t span.bad{color:var(--bad)} .hist .t span.unknown{color:var(--ink-3)}
+.hist .t span.ok{color:var(--ok)} .hist .t span.warn,.hist .t span.check{color:var(--warn)} .hist .t span.bad{color:var(--bad)} .hist .t span.unknown{color:var(--ink-3)}
 .empty-h{padding:22px 18px;border:1.5px dashed var(--line-2);border-radius:18px;color:var(--ink-2);font-size:14.5px;text-align:center}
 
 /* ---------- cámara ---------- */
@@ -185,6 +186,7 @@ a{color:inherit}
 .cam .hint{position:absolute;left:0;right:0;top:calc(44% + min(21vw,95px) + 24px);text-align:center;padding:0 30px;font-size:16px;font-weight:600;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .cam .hint small{display:block;font-weight:500;opacity:.75;font-size:14px;margin-top:4px}
 .cam .bottom{position:absolute;left:0;right:0;bottom:0;padding:16px 20px calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+.cam .bottom .btn svg{width:18px;height:18px}
 .cam .bottom .btn{background:rgba(255,255,255,.14);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .cam .msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;background:var(--forest)}
 .cam .msg h3{font-family:var(--serif);font-weight:400;font-size:30px;letter-spacing:-.02em;margin:0 0 10px}
@@ -217,7 +219,7 @@ a{color:inherit}
 /* ---------- resultado ---------- */
 .rhead{color:var(--cream);padding:0 0 28px;border-radius:0 0 32px 32px;position:relative;overflow:hidden;background:var(--forest)}
 .rhead::before{content:"";position:absolute;inset:0;background:radial-gradient(500px 300px at 100% 0, rgba(255,255,255,.1), transparent 60%);pointer-events:none}
-.rhead.warn{background:#5b3f07} .rhead.bad{background:#5c1f12} .rhead.unknown{background:#2f3a35}
+.rhead.warn,.rhead.check{background:#5b3f07} .rhead.bad{background:#5c1f12} .rhead.unknown{background:#2f3a35}
 .rhead .in{padding:4px 22px 0;position:relative}
 .prod{display:flex;gap:16px;align-items:center}
 .pimg{width:84px;height:84px;border-radius:20px;background:#fff center/contain no-repeat;flex:none;box-shadow:0 10px 24px -10px rgba(0,0,0,.6);display:grid;place-items:center;color:var(--ink-3)}
@@ -228,7 +230,7 @@ a{color:inherit}
 .badge{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;flex:none;animation:popIn .6s .15s var(--spring) both}
 .badge svg{width:40px;height:40px}
 .rhead.ok .badge{background:var(--lime);color:var(--forest)}
-.rhead.warn .badge{background:#f2b84b;color:#4a3205}
+.rhead.warn .badge,.rhead.check .badge{background:#f2b84b;color:#4a3205}
 .rhead.bad .badge{background:#ff8a6e;color:#4a1409}
 .rhead.unknown .badge{background:rgba(255,255,255,.16);color:#fff;font-family:var(--serif);font-size:40px}
 .verd h2{font-family:var(--serif);font-weight:400;font-size:clamp(36px,10vw,48px);line-height:.95;letter-spacing:-.04em;margin:0}
@@ -236,7 +238,7 @@ a{color:inherit}
 .why{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-direction:column;gap:8px}
 .why li{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.09);border-radius:16px;padding:12px 14px;animation:rise .5s var(--ease) both;animation-delay:calc(var(--i,0)*80ms + 300ms)}
 .why li .ico{width:26px;height:26px;color:var(--lime);margin-top:1px}
-.rhead.bad .why li .ico{color:#ff8a6e} .rhead.warn .why li .ico{color:#f2b84b}
+.rhead.bad .why li .ico{color:#ff8a6e} .rhead.warn .why li .ico,.rhead.check .why li .ico{color:#f2b84b}
 .why li b{display:block;font-weight:650;font-size:16px}
 .why li span{display:block;font-size:13.5px;color:rgba(245,241,232,.75);margin-top:2px}
 .why li q{quotes:"«" "»";font-style:italic}
@@ -263,6 +265,15 @@ a{color:inherit}
 @keyframes fabIn{from{opacity:0;transform:translate(-50%,20px)}}
 .fab svg{color:var(--lime)}
 .nf{padding:6px 20px 0}
+/* ---------- leer la foto de la etiqueta ---------- */
+.ocrbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:10px}
+.ocrbox img{display:block;width:100%;max-height:360px;object-fit:contain;border-radius:12px;background:#f0ebe0}
+.ocrbox p{margin:12px 2px;font-size:14.5px;color:var(--ink-2)}
+.ocrbar{height:6px;border-radius:6px;background:#ebe5d8;overflow:hidden;margin:4px 2px 12px}
+.ocrbar i{display:block;height:100%;width:0;background:var(--forest);border-radius:6px;transition:width .3s}
+.ocrbtns{display:flex;flex-direction:column;gap:8px}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
 .nf .codebox{display:inline-block;font-variant-numeric:tabular-nums;letter-spacing:.1em;font-weight:700;background:#ebe5d8;border-radius:10px;padding:6px 12px;margin:2px 0 16px}
 
 /* ---------- perfil ---------- */
@@ -389,7 +400,7 @@ function upcE2A(c){
 /* ==========================================================================
    Open Food Facts: buscar el producto por su código
    ========================================================================== */
-const FIELDS = 'code,product_name,product_name_es,generic_name_es,brands,quantity,image_front_small_url,image_front_url,allergens_tags,traces_tags,allergens_from_ingredients,ingredients_text_es,ingredients_text,ingredients_text_en,lang,states_tags,last_modified_t';
+const FIELDS = 'code,product_name,product_name_es,generic_name_es,brands,quantity,image_front_small_url,image_front_url,allergens_tags,traces_tags,allergens_from_ingredients,ingredients_text_es,ingredients_text,ingredients_text_en,ingredients,image_ingredients_url,lang,states_tags,last_modified_t';
 async function fetchProduct(code){
   const tries=[code]; if(code.length===12) tries.push('0'+code); if(code.length===8 && /^[01]/.test(code)) tries.push(upcE2A(code), '0'+upcE2A(code));
   for(const c of tries){
@@ -412,8 +423,15 @@ function slim(p, code){
   return {
     code, name:(p.product_name_es||p.product_name||p.generic_name_es||'').trim(), brand:(p.brands||'').split(',')[0].trim(), qty:p.quantity||'',
     img:p.image_front_small_url||p.image_front_url||'', at:p.allergens_tags||[], tt:p.traces_tags||[], ingr, ilang,
+    it:flatIngr(p.ingredients), iimg:p.image_ingredients_url||'',
     mod:p.last_modified_t||0,
   };
+}
+/* Open Food Facts traduce cada ingrediente, esté en el idioma que esté, a un nombre estándar en inglés
+   ("en:wheat-flour"). Lo aplanamos: [[nombre estándar, texto original, ¿lo reconoce?], …] */
+function flatIngr(list, out=[]){
+  (list||[]).forEach(x=>{ if(x && x.id){ out.push([x.id, String(x.text||'').replace(/_/g,'').trim(), x.is_in_taxonomy?1:0]); flatIngr(x.ingredients, out) } });
+  return out;
 }
 
 /* ==========================================================================
@@ -435,9 +453,15 @@ function tagKeys(tags){
    Sin cambiar la longitud del texto (se rellena con espacios), para poder resaltar luego las palabras en su sitio. */
 const blank = m => ' '.repeat(m.length);
 const keep = (m, g) => ' '.repeat(m.length-g.length) + g;
+const keepFirst = (m, g) => g + ' '.repeat(m.length-g.length);
 function cleanText(s){
   return norm(s).replace(/_/g,' ')
     .replace(/\b(?:sin|libre de|exento de) gluten\b/g, blank)
+    .replace(/\bgluten[ -]free\b/g, blank)
+    .replace(/\b(?:cocoa|shea|illipe|mango kernel) butter\b/g, blank)                    // grasas vegetales, no lácteos
+    .replace(/\b(peanut|almond|cashew|hazelnut|nut)s? butter\b/g, keepFirst)
+    .replace(/\b(coconut|almond|soy|soya|oat|rice|hazelnut|cashew)s? (?:milk|drink|cream)\b/g, keepFirst)
+    .replace(/\bcream of tartar\b/g, blank)
     .replace(/\bnuez moscada\b/g, blank)                                                  // especia, no es fruto de cáscara
     .replace(/\b(?:leche|bebida|nata)s? de (coco|almendras?|avena|soja|arroz|avellanas?|anacardos?)\b/g, keep)  // vegetales: no son lácteos
     .replace(/\b(?:mantequilla|crema)s? de (cacahuetes?|mani|almendras?|cacao)\b/g, keep)
@@ -460,25 +484,39 @@ const extraRx = w => new RegExp('\\b'+norm(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$
 
 /* Devuelve {s:'ok'|'warn'|'bad'|'unknown', why:[...], all:[{k,t}], ...} */
 function analyze(p, u){
+  const it=p.it||[];
+  /* ¿Hay ingredientes que sepamos leer? Texto en español o inglés, o la lista estándar de Open Food Facts
+     con todos los ingredientes reconocidos (vale para productos etiquetados en cualquier idioma). */
+  const txtOk = !!p.ingr && ['es','en'].includes(p.ilang);
+  const itOk = it.length>0 && it.every(x=>x[2] || /^(es|en):/.test(x[0]));
+  /* Si no, el texto leído de la foto de la etiqueta (OCR) */
+  const ocr = !txtOk && p.ocr ? p.ocr : '';
+  const ingr = ocr || p.ingr || '';
   const tagC=tagKeys(p.at), tagT=tagKeys(p.tt);
-  const txt=cleanText(p.ingr), [main, trTxt, trAt]=splitTraces(txt);
+  const txt=cleanText(ingr), [main, trTxt, trAt]=splitTraces(txt);
   /* La frase de trazas tal y como viene en la etiqueta (con sus tildes), para citarla */
-  const trQuote = (txt.length===p.ingr.length && trAt>=0 ? p.ingr.slice(trAt, trAt+trTxt.length) : trTxt).replace(/_/g,'').trim().replace(/\.$/,'');
-  const txtC={}, txtT={};
+  const trQuote = (txt.length===ingr.length && trAt>=0 ? ingr.slice(trAt, trAt+trTxt.length) : trTxt).replace(/_/g,'').trim().replace(/\.$/,'');
+  const txtC={}, txtT={}, itC={};
   ALG.forEach(a=>{ const c=findWords(main,a.k), t=findWords(trTxt,a.k); if(c.length) txtC[a.k]=c; if(t.length) txtT[a.k]=t });
-  const contains=new Set([...tagC, ...Object.keys(txtC)]);
+  /* Ingredientes estándar: "en:wheat-flour" → "wheat flour" → gluten. Se cita el texto original de la etiqueta. */
+  const itTxt = it.map(([id,t])=>[cleanText(id.replace(/^[a-z]{2}:/,'').replace(/-/g,' ')), t]);
+  itTxt.forEach(([idt,t])=>ALG.forEach(a=>{ RX[a.k].lastIndex=0; if(RX[a.k].test(idt)){ (itC[a.k] ||= new Set()).add(t||idt) } }));
+  const contains=new Set([...tagC, ...Object.keys(txtC), ...Object.keys(itC)]);
   const traces=new Set([...tagT, ...Object.keys(txtT)].filter(k=>!contains.has(k)));
-  const hasData = !!p.ingr || p.at.length>0 || p.tt.length>0;
+  const hasData = !!ingr || p.at.length>0 || p.tt.length>0 || it.length>0;
   const why=[]; let s='ok';
+  const src = ocr ? ' (leído de la foto)' : '';
 
   /* Alérgenos del perfil que lleva */
   u.allergens.filter(k=>contains.has(k)).forEach(k=>{
-    const w=txtC[k];
-    why.push({k, s:'bad', b:`Lleva ${ALG_BY[k].n.toLowerCase()}`, d: w ? `En los ingredientes: ${w.map(x=>`<q>${esc(x)}</q>`).join(', ')}.` : 'Aparece en la lista de alérgenos del producto.'});
+    const w=txtC[k] || (itC[k] && [...itC[k]]);
+    why.push({k, s:'bad', b:`Lleva ${ALG_BY[k].n.toLowerCase()}`, d: w ? `En los ingredientes${src}: ${w.slice(0,5).map(x=>`<q>${esc(x)}</q>`).join(', ')}.` : 'Aparece en la lista de alérgenos del producto.'});
   });
   /* Otras cosas que el usuario evita (kiwi, melocotón…) */
   (u.extras||[]).forEach(x=>{
-    const rx=extraRx(x), inMain=rx.test(main); rx.lastIndex=0; const inTr=!inMain && rx.test(trTxt);
+    const rx=extraRx(x);
+    const inMain=rx.test(main) || itTxt.some(([idt,t])=>{ rx.lastIndex=0; const a=rx.test(idt); rx.lastIndex=0; return a || rx.test(norm(t)) });
+    rx.lastIndex=0; const inTr=!inMain && rx.test(trTxt);
     if(inMain) why.push({k:'otro', s:'bad', b:`Lleva ${esc(x)}`, d:'Lo has añadido a las cosas que evitas.'});
     else if(inTr) why.push({k:'otro', s:u.traces?'warn':'bad', b:`Puede tener trazas de ${esc(x)}`, d:u.traces?'Dices que toleras las trazas: míralo con cuidado.':'Dices que no toleras ni las trazas.'});
   });
@@ -490,13 +528,15 @@ function analyze(p, u){
   if(why.some(x=>x.s==='bad')) s='bad';
   else if(why.length) s='warn';
   else if(!hasData) s='unknown';
-  else if(!p.ingr || !['es','en'].includes(p.ilang)) s='unknown';   // solo hay etiquetas, o ingredientes en un idioma que no sabemos leer
+  else if(!txtOk && !itOk && !ocr) s='unknown';    // solo hay etiquetas, o ingredientes que no sabemos leer
+  else if(ocr && !itOk) s='check';                 // leído de una foto: la lectura automática puede fallar, nunca damos el visto bueno sin más
 
   const all=[...[...contains].map(k=>({k,t:0})), ...[...traces].map(k=>({k,t:1}))];
-  return {s, why, all, txtC, txtT, hasData};
+  return {s, why, all, txtC, txtT, hasData, ocr:!!ocr, txtOk, itOk, ingr};
 }
 const VERD = {
   ok:     {h:'Puedes comerlo', i:CHECK, l:'Apto para ti'},
+  check:  {h:'Parece que sí',  i:BANG,  l:'Revísalo tú'},
   warn:   {h:'Con cuidado',    i:BANG,  l:'Solo trazas'},
   bad:    {h:'No lo comas',    i:CROSS, l:'No apto'},
   unknown:{h:'No lo sabemos',  i:'?',   l:'Faltan datos'},
@@ -618,6 +658,7 @@ function home(){
       <h1 class="hi">${saludo}.<br><em>¿Qué compramos?</em></h1>
       <button class="bigscan" onclick="scan()"><div class="bc">${bars}</div><b>Escanear un producto</b><span>Apunta la cámara al código de barras del envase.</span><span class="go">${SCANI.replace('<svg','<svg width="18" height="18"')}Abrir la cámara</span></button>
       <button class="typecode" onclick="typeCode()">${KEYS}<span>¿No lee el código? <u>Escribe los números</u></span></button>
+      ${photoCodeBtn('typecode','O <u>lee el código de una foto</u>')}
       <div class="mine">${mineHtml()}</div>
       <div class="sec">Escaneados${hist.length?`<button onclick="clearHist()">Borrar</button>`:''}</div>
       ${hist.length?`<div class="hist">${hist.map(histRow).join('')}</div>`:`<div class="empty-h">Aquí verás los productos que escanees, con su resultado.</div>`}
@@ -654,20 +695,62 @@ async function makeDetector(){
       if(want.length){ const d=new BarcodeDetector({formats:want}); return async src=>{ const r=await d.detect(src); return r.length ? r[0].rawValue : null } }
     }catch{}
   }
-  const Z=await loadZXing();
-  const hints=new Map(); hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E]); hints.set(Z.DecodeHintType.TRY_HARDER,true);
-  const reader=new Z.MultiFormatReader(); reader.setHints(hints);
+  const Z=await loadZXing(), reader=zxReader(Z);
   const cv=document.createElement('canvas'), cx=cv.getContext('2d',{willReadFrequently:true});
+  let n=0;
   return async v=>{
-    /* Solo la franja central (donde está el recuadro), a tamaño moderado: más rápido y fiable */
     const vw=v.videoWidth, vh=v.videoHeight; if(!vw) return null;
-    const sw=vw*0.9, sh=vh*0.42, sx=(vw-sw)/2, sy=vh*0.44-sh/2+vh*0.0, sc=Math.min(1, 900/sw);
+    n++;
+    if(n%3===0){
+      /* De vez en cuando, probamos girando la imagen: por si el código está en vertical */
+      const sw=Math.min(vw*0.6, vh*0.95), sh=vh*0.95, sx=(vw-sw)/2, sy=(vh-sh)/2, sc=Math.min(1, 900/sh);
+      cv.width=Math.round(sh*sc); cv.height=Math.round(sw*sc);
+      cx.save(); cx.translate(cv.width,0); cx.rotate(Math.PI/2); cx.drawImage(v, sx, sy, sw, sh, 0, 0, cv.height, cv.width); cx.restore();
+      return zxDecode(Z, reader, cv);
+    }
+    /* Solo la franja central (donde está el recuadro), a tamaño moderado: más rápido y fiable */
+    const sw=vw*0.9, sh=vh*0.42, sx=(vw-sw)/2, sy=vh*0.44-sh/2, sc=Math.min(1, 900/sw);
     cv.width=Math.round(sw*sc); cv.height=Math.round(sh*sc);
     cx.drawImage(v, sx, Math.max(0,sy), sw, sh, 0, 0, cv.width, cv.height);
-    try{ const bm=new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv))); return reader.decodeWithState(bm).getText() }
-    catch{ return null }
+    return zxDecode(Z, reader, cv);
   };
 }
+function zxReader(Z){
+  const hints=new Map(); hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E]); hints.set(Z.DecodeHintType.TRY_HARDER,true);
+  const r=new Z.MultiFormatReader(); r.setHints(hints); return r;
+}
+function zxDecode(Z, reader, cv){
+  for(const B of [Z.HybridBinarizer, Z.GlobalHistogramBinarizer]){
+    try{ return reader.decodeWithState(new Z.BinaryBitmap(new B(new Z.HTMLCanvasElementLuminanceSource(cv)))).getText() }catch{}
+  }
+  return null;
+}
+
+/* Leer el código de barras de una foto (si la cámara en directo no lo pilla) */
+async function decodePhoto(file){
+  const bm=await createImageBitmap(file);
+  if('BarcodeDetector' in window){
+    try{ const d=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']}); const c=(await d.detect(bm)).map(x=>x.rawValue).find(validCode); if(c) return c }catch{}
+  }
+  const Z=await loadZXing(), reader=zxReader(Z);
+  for(const size of [1400, 900, 2200]) for(const rot of [0, 90, 270, 180]){
+    const sc=Math.min(1, size/Math.max(bm.width,bm.height)), w=Math.round(bm.width*sc), h=Math.round(bm.height*sc);
+    const cv=document.createElement('canvas'), side=rot%180!==0; cv.width=side?h:w; cv.height=side?w:h;
+    const cx=cv.getContext('2d',{willReadFrequently:true}); cx.translate(cv.width/2, cv.height/2); cx.rotate(rot*Math.PI/180); cx.drawImage(bm, -w/2, -h/2, w, h);
+    const c=zxDecode(Z, reader, cv); if(c && validCode(c)) return c;
+  }
+  return null;
+}
+async function barcodeFromPhoto(input){
+  const f=input.files && input.files[0]; input.value=''; if(!f) return;
+  stopCam(); theme('light');
+  toast('Buscando el código en la foto…');
+  let c=null; try{ c=await decodePhoto(f) }catch(e){ return toast(e.message) }
+  if(c) return go('p='+c);
+  alert('No encontramos ningún código de barras en la foto. Haz la foto más cerca, con luz y sin reflejos, o escribe los números que hay debajo de las barras.');
+}
+const CAMI = svg('<path d="M4 8h3l2-3h6l2 3h3v11H4z" stroke-width="1.8"/><circle cx="12" cy="13" r="3.5" stroke-width="1.8"/>');
+const photoCodeBtn = (cls, label) => `<label class="${cls} filebtn">${CAMI}<span>${label}</span><input type="file" accept="image/*" onchange="barcodeFromPhoto(this)"></label>`;
 async function scan(){
   stopCam();
   const el=document.createElement('div'); el.className='cam';
@@ -675,13 +758,13 @@ async function scan(){
     <div class="frame" id="fr"><i></i><i></i><i></i><i></i><div class="laser"></div></div>
     <div class="hint" id="hint">Apunta al código de barras<small>Ponlo dentro del recuadro, en horizontal</small></div>
     <div class="top"><button class="round" id="cx" aria-label="Cerrar">${CLOSE}</button><div class="sp"></div><button class="round" id="torch" aria-label="Linterna" hidden>${BOLT}</button></div>
-    <div class="bottom"><button class="btn sm" id="ty">${KEYS}Escribir el código</button></div>`;
+    <div class="bottom" style="gap:8px"><button class="btn sm" id="ty">${KEYS}Escribir</button>${photoCodeBtn('btn sm','Hacer foto')}</div>`;
   document.body.appendChild(el); theme('dark');
   cam={el, stop:false};
   const me=cam;
   el.querySelector('#cx').onclick=()=>{ stopCam(); theme('light') };
   el.querySelector('#ty').onclick=()=>{ stopCam(); theme('light'); typeCode() };
-  const fail=(t,p)=>{ if(me.stop) return; el.insertAdjacentHTML('beforeend',`<div class="msg"><h3>${t}</h3><p>${p}</p><button class="btn lime" id="ty2">${KEYS}Escribir el código</button><button class="btn ghost" style="color:var(--mint);margin-top:6px" id="cx2">Volver</button></div>`);
+  const fail=(t,p)=>{ if(me.stop) return; el.insertAdjacentHTML('beforeend',`<div class="msg"><h3>${t}</h3><p>${p}</p><button class="btn lime" id="ty2">${KEYS}Escribir el código</button>${photoCodeBtn('btn line','Leerlo de una foto').replace('class="btn line','style="margin-top:8px;color:var(--cream);border-color:rgba(255,255,255,.3)" class="btn line')}<button class="btn ghost" style="color:var(--mint);margin-top:6px" id="cx2">Volver</button></div>`);
     el.querySelector('#ty2').onclick=()=>{ stopCam(); theme('light'); typeCode() }; el.querySelector('#cx2').onclick=()=>{ stopCam(); theme('light') } };
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return fail('Sin cámara', location.protocol!=='https:' && location.hostname!=='localhost' ? 'La cámara solo funciona si la página se abre con https://. Mientras tanto, puedes escribir los números del código.' : 'Este navegador no deja usar la cámara. Puedes escribir los números que hay debajo de las barras.');
   let detect;
@@ -771,28 +854,45 @@ async function openProduct(code){
   await new Promise(r=>setTimeout(r, Math.max(0, minWait-(Date.now()-t0))));
   if(seq!==openSeq) return;
   if(!p && err && cached){ toast('Sin conexión: te enseñamos lo que guardamos la última vez'); p=cached }
+  if(!p && cached && cached.local) p=cached;                      // producto que no está en la base, pero del que hiciste foto
   if(!p && err) return notFound(code, true, err);
   if(!p) return notFound(code);
+  /* Lo que ya leímos de una foto se conserva */
+  if(cached && cached!==p){
+    if(cached.ocr && !p.ocr){ p.ocr=cached.ocr; p.ocrFrom=cached.ocrFrom }
+    if(cached.ocrTried && cached.iimg===p.iimg) p.ocrTried=true;
+  }
   remember(p);
   result(p);
 }
 function result(p){
   theme('light'); window.scrollTo(0,0);
   const r=analyze(p,P), v=VERD[r.s];
+  const canOcr = r.s==='unknown' && p.iimg && !p.ocrTried;
+  const nBad=r.why.filter(x=>x.s==='bad').length;
   const sub = {
     ok: `No hemos encontrado nada de lo que evitas${P.traces?'':', ni siquiera en trazas'}.`,
+    check: 'Hemos leído la foto de la etiqueta y no vemos nada de lo tuyo, pero la lectura automática puede equivocarse.',
     warn: 'No lo lleva como ingrediente, pero puede tener trazas.',
-    bad: r.why.length>1 ? `Hay ${r.why.filter(x=>x.s==='bad').length===1?'un motivo':r.why.filter(x=>x.s==='bad').length+' motivos'} para no comerlo.` : 'Hay un motivo para no comerlo.',
-    unknown: !r.hasData ? 'Este producto no tiene ingredientes ni alérgenos registrados.' : !p.ingr ? 'Solo tenemos la lista de alérgenos, no los ingredientes completos.' : 'Los ingredientes están en un idioma que no sabemos leer bien.',
+    bad: nBad>1 ? `Hay ${nBad} motivos para no comerlo.` : 'Hay un motivo para no comerlo.',
+    unknown: canOcr ? 'Faltan los ingredientes en texto, pero hay una foto de la etiqueta. La estamos leyendo…'
+      : !r.hasData ? 'Este producto no tiene ingredientes ni alérgenos registrados.' : !r.ingr && !p.it?.length ? 'Solo tenemos la lista de alérgenos, no los ingredientes completos.' : 'Los ingredientes están en un idioma que no sabemos leer bien.',
   }[r.s];
-  const why = r.why.length ? r.why : r.s==='ok' ? [{k:null, b:'Ingredientes revisados', d:`Hemos buscado ${names(P.allergens)}${(P.extras||[]).length?' y '+listY(P.extras.map(x=>esc(x.toLowerCase()))):''} en los ingredientes y en la lista de alérgenos${r.all.length?'. Lleva otros alérgenos que a ti no te afectan':''}.`}]
-    : [{k:null, b:'Lee la etiqueta del envase', d:'Mira la lista de ingredientes: los alérgenos van destacados en negrita. Si tienes dudas, no lo comas.'}];
+  const why = r.why.length ? r.why
+    : r.s==='ok' ? [{k:null, b:'Ingredientes revisados', d:`Hemos buscado ${names(P.allergens)}${(P.extras||[]).length?' y '+listY(P.extras.map(x=>esc(x.toLowerCase()))):''} en los ingredientes y en la lista de alérgenos${r.all.length?'. Lleva otros alérgenos que a ti no te afectan':''}.`}]
+    : r.s==='check' ? [{k:null, b:'Compruébalo en la etiqueta', d:'Abajo tienes el texto leído de la foto. Si alguna palabra está mal leída o falta un trozo, fíate del envase.'}]
+    : [{k:null, b:'Lee la etiqueta del envase', d:'Mira la lista de ingredientes: los alérgenos van destacados en negrita. Abajo puedes hacer una foto de la etiqueta para que la leamos.'}];
   const whyIco = x => x.k ? icon(x.k) : r.s==='ok' ? `<span class="ico" style="display:grid;place-items:center">${CHECK}</span>` : icon('otro');
+  const langTag = r.ocr ? `<span class="lang">Leído de ${p.ocrFrom==='user'?'tu foto':'la foto de la etiqueta'}</span><br>`
+    : !r.txtOk && p.ilang ? `<span class="lang">Idioma: ${esc(p.ilang)}</span><br>` : p.ilang==='en' ? '<span class="lang">En inglés</span><br>' : '';
+  const ingrHtml = r.ingr ? `<div class="ingr">${langTag}${highlight(r.ingr, r)}</div>`
+    : p.it && p.it.length ? `<div class="ingr">${esc(p.it.map(x=>x[1]||x[0].replace(/^[a-z]{2}:/,'').replace(/-/g,' ')).join(', '))}</div>`
+    : `<div class="ingr">No hay lista de ingredientes en texto para este producto.</div>`;
   root.innerHTML = `
     <header class="rhead ${r.s}"><div class="bar" style="color:var(--cream)">${brandHtml()}<div class="sp"></div><button class="av" style="background:rgba(255,255,255,.12)" onclick="go('perfil')" aria-label="Mis alergias">${USER}</button></div>
       <div class="in">
         <div class="prod"><div class="pimg" style="${p.img?`background-image:url('${esc(p.img)}')`:''}">${p.img?'':BOX}</div>
-          <div><h1 class="pname">${esc(p.name||'Producto sin nombre')}</h1><div class="pbrand">${esc([p.brand,p.qty].filter(Boolean).join(' · ')||'Marca desconocida')}</div></div></div>
+          <div><h1 class="pname">${esc(p.name||'Producto sin nombre')}</h1><div class="pbrand">${esc([p.brand,p.qty].filter(Boolean).join(' · ')||(p.local?'Leído de tu foto':'Marca desconocida'))}</div></div></div>
         <div class="verd"><div class="badge">${v.i}</div><div><h2>${v.h}</h2><p>${sub}</p></div></div>
         <ul class="why">${why.map((x,i)=>`<li style="--i:${i}">${whyIco(x)}<div><b>${x.b}</b><span>${x.d}</span></div></li>`).join('')}</ul>
         <div class="forwho">${mineHtml(true)}</div>
@@ -801,13 +901,93 @@ function result(p){
     <div class="body">
       ${r.all.length?`<h4>Alérgenos del producto</h4><div class="agl">${r.all.map(({k,t})=>{ const m=P.allergens.includes(k); return `<span class="ag ${m?(t?'t':'c'):(t?'tn':'')}">${icon(k)}${esc(ALG_BY[k].n)}${t?' · trazas':''}</span>` }).join('')}</div>`:''}
       <h4>Ingredientes</h4>
-      ${p.ingr?`<div class="ingr">${p.ilang!=='es'?`<span class="lang">${p.ilang==='en'?'En inglés':'Idioma: '+esc(p.ilang)}</span><br>`:''}${highlight(p.ingr, r)}</div>`:`<div class="ingr">No hay lista de ingredientes para este producto. Mírala en el envase.</div>`}
-      <div class="disc"><span>ⓘ</span><span>Datos de <a href="https://es.openfoodfacts.org/producto/${esc(p.code)}" target="_blank" rel="noopener">Open Food Facts</a>, una base de datos abierta que rellenan los propios consumidores. Pueden estar incompletos o ser de una receta antigua: <b>comprueba siempre la etiqueta del envase</b>. Si ves un error, puedes corregirlo allí.</span></div>
+      ${ingrHtml}
+      ${r.s==='unknown' || r.ocr ? ocrPanel(p, r) : ''}
+      <div class="disc"><span>ⓘ</span><span>${p.local?'Este producto no está en la base de datos: el resultado sale solo de tu foto.':`Datos de <a href="https://es.openfoodfacts.org/producto/${esc(p.code)}" target="_blank" rel="noopener">Open Food Facts</a>, una base de datos abierta que rellenan los propios consumidores. Pueden estar incompletos o ser de una receta antigua.`} <b>Comprueba siempre la etiqueta del envase.</b>${p.local?'':' Si ves un error, puedes corregirlo allí.'}</span></div>
       <div class="meta"><span>Código ${esc(p.code)}</span>${p.mod?`<span>Datos actualizados el ${esc(new Date(p.mod*1000).toLocaleDateString('es-ES'))}</span>`:''}</div>
     </div>
     <div style="height:110px"></div>
     <button class="btn forest fab" onclick="scan()">${SCANI}<span>Escanear otro</span></button>`;
+  bindOcr(p);
+  if(canOcr) runOcr(p, p.iimg.replace(/\.\d+\.jpg$/, '.full.jpg'), 'off');
   if(!reduceMotion() && navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(r.s==='ok'?[10,40,10]:r.s==='bad'?[60]:[25]);
+}
+
+/* ==========================================================================
+   Leer la foto de la etiqueta de ingredientes (OCR con Tesseract, se descarga la primera vez)
+   ========================================================================== */
+function ocrPanel(p, r){
+  const showOff = p.iimg && p.ocrFrom!=='user';
+  return `<div class="ocrbox" id="ocrbox">
+    ${showOff?`<img src="${esc(p.iimg)}" alt="Foto de los ingredientes del envase" loading="lazy">`:''}
+    <p id="ocrMsg">${r.ocr ? 'Si la lectura no es buena, haz tú una foto de la lista de ingredientes, de cerca y con luz.' : p.iimg && !p.ocrTried ? 'Leyendo la foto…' : p.iimg ? 'No hemos podido leer bien esta foto. Haz tú una foto de la lista de ingredientes, de cerca y recta.' : 'Haz una foto de la lista de ingredientes del envase y la leemos por ti.'}</p>
+    <div class="ocrbar" id="ocrBar" ${p.iimg && !p.ocrTried && !r.ocr?'':'hidden'}><i></i></div>
+    <div class="ocrbtns"><label class="btn ${r.ocr?'line':'forest'} block filebtn" id="ocrPick">${CAMI}<span>${r.ocr?'Hacer otra foto':'Hacer una foto de los ingredientes'}</span><input type="file" accept="image/*" capture="environment"></label></div>
+  </div>`;
+}
+function bindOcr(p){
+  const inp=document.querySelector('#ocrPick input'); if(!inp) return;
+  inp.onchange=()=>{ const f=inp.files[0]; inp.value=''; if(f) runOcr(p, f, 'user') };
+}
+let tessP=null, tessW=null, ocrProg=null, ocrBusy=false;
+function loadTess(){
+  return tessP ||= new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; s.onload=()=>ok(window.Tesseract); s.onerror=()=>{ tessP=null; ko(new Error('No se ha podido cargar el lector de textos. Revisa la conexión.')) }; document.head.appendChild(s) });
+}
+/* Cuántas palabras "de verdad" tiene un texto leído (para saber si la lectura ha ido bien) */
+const ocrScore = t => (t.match(/[a-záéíóúñü]{3,}/gi)||[]).filter(w=>/[aeiouáéíóú]/i.test(w)).length;
+async function readLabel(src, onProg, onTurn){
+  const T=await loadTess();
+  ocrProg=onProg;
+  if(!tessW) tessW = await T.createWorker('spa', 1, {logger:m=>{ if(ocrProg) ocrProg(m) }});
+  const blob = src instanceof Blob ? src : await fetch(src).then(r=>{ if(!r.ok) throw new Error('No se ha podido descargar la foto'); return r.blob() });
+  const bm = await createImageBitmap(blob);
+  /* A un tamaño en el que el OCR lee bien (ni diminuta ni enorme), en grises y con algo más de contraste.
+     Si sale poco texto, se prueba la foto girada (hay muchas fotos subidas al revés o de lado). */
+  const sc=Math.min(2200/Math.max(bm.width,bm.height), 3), w=Math.round(bm.width*sc), h=Math.round(bm.height*sc);
+  let best='', bestQ=-1, bestConf=0;
+  for(const rot of [0, 180, 90, 270]){
+    if(rot && onTurn) onTurn(rot);
+    const side=rot%180!==0, cv=document.createElement('canvas'); cv.width=side?h:w; cv.height=side?w:h;
+    const cx=cv.getContext('2d'); cx.filter='grayscale(1) contrast(1.3)';
+    cx.translate(cv.width/2, cv.height/2); cx.rotate(rot*Math.PI/180); cx.drawImage(bm, -w/2, -h/2, w, h);
+    const {data} = await tessW.recognize(cv);
+    const t=(data.text||'').replace(/[|]/g,' ').replace(/\s+/g,' ').trim(), conf=data.confidence||0, q=ocrScore(t)*conf;
+    if(q>bestQ){ best=t; bestQ=q; bestConf=conf }
+    if(conf>=70 && ocrScore(t)>=3) break;   // lectura clara: no hace falta girar
+  }
+  return {text:best, conf:bestConf};
+}
+async function runOcr(p, src, from){
+  if(ocrBusy) return; ocrBusy=true;
+  const msg=document.getElementById('ocrMsg'), bar=document.getElementById('ocrBar'), pick=document.getElementById('ocrPick');
+  const say=t=>{ if(msg) msg.textContent=t };
+  if(bar){ bar.hidden=false; bar.firstElementChild.style.width='3%' }
+  if(pick) pick.classList.add('disabled'), pick.style.opacity=.5;
+  say(from==='user' ? 'Leyendo tu foto…' : 'Leyendo la foto de la etiqueta…');
+  let text='', conf=0;
+  try{
+    let turned=false;
+    ({text, conf} = await readLabel(src, m=>{
+      if(!bar) return;
+      const pr = m.status==='recognizing text' ? 30+70*m.progress : Math.min(28, 3+25*(m.progress||0));
+      bar.firstElementChild.style.width=Math.round(pr)+'%';
+      if(m.status!=='recognizing text') say('Preparando el lector de textos (solo la primera vez)…'); else say(turned ? 'Probando con la foto girada…' : from==='user' ? 'Leyendo tu foto…' : 'Leyendo la foto de la etiqueta…');
+    }, ()=>{ turned=true; say('Probando con la foto girada…') }));
+  }catch(e){ ocrBusy=false; if(pick) pick.style.opacity=''; if(bar) bar.hidden=true; return say('No se ha podido leer: '+e.message) }
+  ocrBusy=false;
+  /* Un texto de ingredientes de verdad tiene unas cuantas palabras y comas */
+  /* Lectura válida: bastantes palabras, o pocas pero leídas con mucha seguridad (listas cortas: "atún, aceite y sal") */
+  const n=ocrScore(text);
+  if(!(n>=8 || (n>=3 && conf>=70))){
+    if(from==='off'){ p.ocrTried=true; remember(p) }
+    if(pick) pick.style.opacity='';
+    if(bar) bar.hidden=true;
+    const sub=document.querySelector('.verd p'); if(sub && from==='off') sub.textContent='Faltan los ingredientes en texto y la foto de la etiqueta no se puede leer bien.';
+    return say(from==='user' ? 'No hemos podido leer bien la foto. Prueba más cerca, recta, con buena luz y sin reflejos.' : 'No hemos podido leer bien esta foto. Haz tú una foto de la lista de ingredientes, de cerca y recta.');
+  }
+  p.ocr=text; p.ocrFrom=from; if(from==='off') p.ocrTried=true;
+  remember(p);
+  if(location.hash==='#p='+p.code) result(p); else go('p='+p.code);
 }
 /* Marca en el texto de ingredientes las palabras encontradas */
 function highlight(text, r){
@@ -830,13 +1010,17 @@ function notFound(code, offline, err){
     <div class="nf" id="nf">
       <h1 class="hi">${offline?'Sin <em>conexión</em>.':'No lo <em>conocemos</em>.'}</h1>
       <div class="codebox">${esc(code)}</div>
-      <p style="margin:0 0 18px;color:var(--ink-2)">${offline?`No hemos podido consultar el producto (${esc(err && err.message || 'error de red')}). Inténtalo de nuevo cuando tengas cobertura.`:'Este código no está en la base de datos de productos. Puede que sea un producto nuevo o poco conocido. <b>Lee la etiqueta</b>: los alérgenos van destacados en la lista de ingredientes.'}</p>
-      ${offline?`<button class="btn forest block" onclick="openProduct('${esc(code)}')">Reintentar</button>`:`<button class="btn forest block" onclick="scan()">${SCANI}Escanear otro</button>
+      <p style="margin:0 0 18px;color:var(--ink-2)">${offline?`No hemos podido consultar el producto (${esc(err && err.message || 'error de red')}). Inténtalo de nuevo cuando tengas cobertura.`:'Este código no está en la base de datos de productos. Puede que sea un producto nuevo o poco conocido. <b>Haz una foto de la lista de ingredientes</b> y la leemos por ti.'}</p>
+      ${offline?`<button class="btn forest block" onclick="openProduct('${esc(code)}')">Reintentar</button>`:`<div class="ocrbox" style="margin-bottom:10px"><p id="ocrMsg" style="margin-top:2px">Que se vea entera la lista de ingredientes, de cerca, recta y con buena luz.</p><div class="ocrbar" id="ocrBar" hidden><i></i></div>
+        <div class="ocrbtns"><label class="btn forest block filebtn" id="ocrPick">${CAMI}<span>Hacer una foto de los ingredientes</span><input type="file" accept="image/*" capture="environment"></label></div></div>
+      <button class="btn line block" onclick="scan()">${SCANI}Escanear otro</button>
       <button class="btn line block" style="margin-top:10px" onclick="typeCode()">Revisar los números</button>
       <div class="disc"><span>ⓘ</span><span>¿Quieres ayudar a otros alérgicos? Puedes añadir este producto a <a href="https://es.openfoodfacts.org/cgi/product.pl?type=add&code=${esc(code)}" target="_blank" rel="noopener">Open Food Facts</a> con una foto de la etiqueta.</span></div>`}
       <button class="btn ghost block" style="margin-top:10px" onclick="go('')">Volver al inicio</button>
     </div></div>`;
   stagger(document.getElementById('nf'));
+  /* Producto que no está en la base: se guarda solo con lo leído de tu foto */
+  if(!offline) bindOcr({code, local:true, name:'', brand:'', qty:'', img:'', at:[], tt:[], ingr:'', ilang:'', it:[], iimg:'', mod:0});
 }
 
 /* ==========================================================================
