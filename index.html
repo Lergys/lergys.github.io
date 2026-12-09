@@ -481,6 +481,47 @@ label.typecode{cursor:pointer}
 .tscan::before{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--lime);opacity:0;animation:ring 2.6s ease-out infinite}
 @keyframes ring{0%{transform:scale(.9);opacity:.8}70%,100%{transform:scale(1.35);opacity:0}}
 .lead{color:var(--ink-2);margin:-6px 0 18px;font-size:15.5px}
+/* más verde: cabeceras en verde bosque con detalles lima, barra inferior en verde */
+.hero{background:var(--forest);color:var(--cream);margin:0 -20px 20px;padding:0 20px 24px;border-radius:0 0 32px 32px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(420px 280px at 100% 0,rgba(217,242,107,.16),transparent 60%),radial-gradient(360px 260px at 0 120%,rgba(191,232,207,.1),transparent 60%);pointer-events:none}
+.hero::after{content:"";position:absolute;right:-80px;top:-90px;width:240px;height:240px;border-radius:50%;border:36px solid rgba(217,242,107,.08);pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.hero .bar{padding-left:0;padding-right:0}
+.hero .brand{color:var(--lime)} .hero .word{color:var(--cream)}
+.hero .ltitle{color:var(--cream)} .hero .ltitle em{color:var(--lime)}
+.hero .lead{color:rgba(245,241,232,.75);margin:-4px 0 14px}
+.hero .ptop .ltitle{margin-bottom:10px}
+.hero .chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:var(--cream)}
+.hero .chip .ico{color:var(--lime)}
+.hero .chip.soft{color:rgba(245,241,232,.7)}
+.hero .chip.edit{background:var(--lime);border-color:var(--lime);color:var(--forest);font-weight:700;padding:6px 14px;cursor:pointer}
+.hero .seg{margin-bottom:0}
+.hero .seg button{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:rgba(245,241,232,.85)}
+.hero .seg button.on{background:var(--lime);border-color:var(--lime);color:var(--forest)}
+.hero .seg button.on i{color:var(--forest);opacity:.7}
+.hero .avatar{background:var(--lime);color:var(--forest);box-shadow:0 12px 30px -10px rgba(217,242,107,.45)}
+.hero .avatar::after{border-color:rgba(217,242,107,.45)}
+.hero .nmin{color:var(--cream)}
+.hero .nmin:focus{background:rgba(255,255,255,.08)}
+.hero .nmin::placeholder{color:rgba(245,241,232,.5)}
+.hero .phead .muted{color:rgba(245,241,232,.6)}
+.home .hero{margin-bottom:14px}
+.home .hero .ltitle{margin-top:2px}
+.qa>*{border:none;box-shadow:0 10px 24px -18px rgba(18,53,43,.6)}
+.grp{color:var(--forest-3)}
+.sec{color:var(--forest)}
+.stats b{color:var(--forest)}
+.tabs{background:rgba(18,53,43,.96);border-top:none;box-shadow:0 -10px 30px -18px rgba(18,53,43,.6)}
+.tab{color:rgba(245,241,232,.55)}
+.tab.on{color:var(--lime)}
+.tab.on svg{color:var(--forest)}
+.tab.on svg :first-child{fill-opacity:.2}
+.tscan{background:var(--lime);color:var(--forest);border-color:var(--cream);box-shadow:0 12px 26px -8px rgba(18,53,43,.7)}
+.tscan::before{border-color:var(--forest)}
+.tbar{background:rgba(18,53,43,.96);color:var(--cream)}
+.tbar .back{color:var(--lime)}
+.tbar .tt{color:var(--cream)}
+.rhead .in{padding-top:14px}
 @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation:none!important;transition:none!important} }
 </style>
 </head>
@@ -568,7 +609,7 @@ const L = {
 };
 const root = document.getElementById('root');
 function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2800) }
-const theme = t => { document.querySelector('meta[name=theme-color]').content = t==='dark' ? '#000000' : '#f5f1e8' };
+const theme = t => { document.querySelector('meta[name=theme-color]').content = t==='dark' ? '#000000' : '#12352b' };
 const brandHtml = () => `<a class="brand" href="#" onclick="event.preventDefault();go('')">${LOGO}<span class="word">comprasegura</span></a>`;
 
 /* Perfil: solo en este móvil */
@@ -890,13 +931,15 @@ function home(){
   theme('light'); window.scrollTo(0,0);
   const hist=L.get('historial',[]);
   const first=(P.name||'').trim().split(/\s+/)[0];
+  const chips=`${P.allergens.map(k=>`<span class="chip">${icon(k)}${esc(ALG_BY[k].n)}</span>`).join('')}${(P.extras||[]).map(x=>`<span class="chip">${icon('otro')}${esc(x)}</span>`).join('')}<span class="chip soft">${P.traces?'Toleras trazas':'Sin trazas'}</span><button class="chip edit" onclick="go('alergias')">Editar</button>`;
   root.innerHTML = `<div class="page home">
-      <div class="bar">${brandHtml()}</div>
-      <h1 class="ltitle">${first?`Hola, <em>${esc(first)}</em>`:'<em>Hola</em>'}</h1>
-      <p class="lead">Toca la cámara de abajo para escanear un producto.</p>
+      <div class="hero">
+        <div class="bar">${brandHtml()}</div>
+        <h1 class="ltitle">${first?`Hola, <em>${esc(first)}</em>`:'<em>Hola</em>'}</h1>
+        <p class="lead">Toca la cámara de abajo para escanear un producto. Buscamos:</p>
+        <div class="chips">${chips}</div>
+      </div>
       <div class="qa"><button class="press" onclick="typeCode()">${KEYS}<span>Escribir el número</span></button>${photoCodeBtn('press','Código desde una foto')}</div>
-      <div class="sec">Tus alergias<button onclick="go('alergias')">Editar</button></div>
-      <div class="chips">${P.allergens.map(k=>`<span class="chip">${icon(k)}${esc(ALG_BY[k].n)}</span>`).join('')}${(P.extras||[]).map(x=>`<span class="chip">${icon('otro')}${esc(x)}</span>`).join('')}<span class="chip soft">${P.traces?'Toleras trazas':'Sin trazas'}</span></div>
       <div class="sec">Recientes${hist.length?`<button onclick="go('historial')">Ver todo</button>`:''}</div>
       ${hist.length?`<div class="rec">${hist.slice(0,10).map(recCard).join('')}</div>`
         :`<div class="empty">${BARCODE}Lo que escanees aparecerá aquí.</div>`}
@@ -929,8 +972,9 @@ function historyPage(){
   const filters=FILT.filter(([f])=>f==='all' || count(f));
   if(!filters.some(([f])=>f===histFilter)) histFilter='all';
   root.innerHTML = `<div class="page">
-      <div class="ptop"><h1 class="ltitle">Historial</h1></div>
-      ${hist.length?`<div class="seg" id="seg">${filters.map(([f,n])=>`<button data-f="${f}" class="${f===histFilter?'on':''}">${n}<i>${count(f)}</i></button>`).join('')}</div><div id="hl"></div>
+      <div class="hero"><div class="ptop"><h1 class="ltitle">Historial</h1></div>
+        ${hist.length?`<div class="seg" id="seg">${filters.map(([f,n])=>`<button data-f="${f}" class="${f===histFilter?'on':''}">${n}<i>${count(f)}</i></button>`).join('')}</div>`:'<p class="lead">Lo que escanees, ordenado por días.</p>'}</div>
+      ${hist.length?`<div id="hl"></div>
         <button class="btn ghost danger" style="margin-top:18px;padding-left:0" onclick="clearHist()">Borrar historial</button>`
       :`<div class="empty">${CLOCK}Todavía no has escaneado nada.<br>Cuando lo hagas, lo tendrás aquí ordenado por días.</div>`}
     </div>`;
@@ -1311,8 +1355,8 @@ const TR_TXT = t => t ? 'Los productos que solo «pueden contener» algo tuyo sa
 function allergiesPage(){
   theme('light'); window.scrollTo(0,0);
   root.innerHTML = `<div class="page profile">
-      <div class="ptop"><h1 class="ltitle">Alergias</h1><span class="saved" id="saved">Guardado ✓</span></div>
-      <p class="lead" style="margin-top:-6px">Marca lo que no puedes comer. Los cambios se aplican también a lo que ya has escaneado.</p>
+      <div class="hero"><div class="ptop"><h1 class="ltitle">Alergias</h1><span class="saved" id="saved">Guardado ✓</span></div>
+      <p class="lead">Marca lo que no puedes comer. Los cambios se aplican también a lo que ya has escaneado.</p></div>
       <div class="sec">Alérgenos</div>
       <div class="atiles" id="tiles">${ALG.map(a=>tileA(a,P.allergens)).join('')}</div>
       <div class="sec">Trazas</div>
@@ -1334,12 +1378,12 @@ function profile(){
   const hist=L.get('historial',[]).map(p=>analyze(p,P).s);
   const nm=(P.name||'').trim();
   root.innerHTML = `<div class="page profile" id="pf">
-      <div class="ptop"><h1 class="ltitle">Perfil</h1><span class="saved" id="saved">Guardado ✓</span></div>
+      <div class="hero"><div class="ptop"><h1 class="ltitle">Perfil</h1><span class="saved" id="saved">Guardado ✓</span></div>
       <div class="phead">
         <div class="avatar" id="avt">${nm?esc(nm[0].toUpperCase()):USER_T}</div>
         <input class="nmin" id="nm" value="${esc(nm)}" placeholder="Tu nombre" maxlength="30" autocomplete="given-name" enterkeyhint="done">
         <div class="small muted">Tus datos se quedan en este móvil</div>
-      </div>
+      </div></div>
       <div class="stats">
         <div><b>${hist.length}</b><span>Escaneados</span></div>
         <div class="ok"><b>${hist.filter(s=>s==='ok').length}</b><span>Aptos</span></div>
