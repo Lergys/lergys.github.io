@@ -472,6 +472,15 @@ label.typecode{cursor:pointer}
 .toast{background:var(--forest);color:var(--cream);border-radius:14px}
 :focus-visible{outline-color:var(--forest-3)}
 
+/* botón de escanear en el centro de la barra */
+.tabs .in{grid-template-columns:1fr 1fr 84px 1fr 1fr}
+.tabs .ind{width:56px;left:var(--x, 0)}
+.tscan{justify-self:center;align-self:start;margin-top:-30px;width:68px;height:68px;border-radius:50%;border:5px solid var(--cream);background:var(--forest);color:var(--lime);display:grid;place-items:center;box-shadow:0 12px 24px -8px rgba(18,53,43,.6);transition:transform .3s var(--spring),box-shadow .3s;-webkit-tap-highlight-color:transparent;position:relative;z-index:2}
+.tscan svg{width:30px;height:30px}
+.tscan:active{transform:scale(.88)}
+.tscan::before{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--lime);opacity:0;animation:ring 2.6s ease-out infinite}
+@keyframes ring{0%{transform:scale(.9);opacity:.8}70%,100%{transform:scale(1.35);opacity:0}}
+.lead{color:var(--ink-2);margin:-6px 0 18px;font-size:15.5px}
 @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation:none!important;transition:none!important} }
 </style>
 </head>
@@ -738,14 +747,18 @@ const HOME_I = svg('<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a
 const CLOCK  = svg('<circle cx="12" cy="12" r="8.5" stroke-width="1.9"/><path d="M12 7.5V12l3 2" stroke-width="1.9"/>');
 const USER_T = svg('<circle cx="12" cy="8" r="3.8" stroke-width="1.9"/><path d="M4.8 20.2c.8-3.8 3.7-5.9 7.2-5.9s6.4 2.1 7.2 5.9z" stroke-width="1.9"/>');
 const BACK   = svg('<path d="M15 5l-7 7 7 7" stroke-width="2.2"/>');
-const TABS = [['', 'Inicio', HOME_I], ['historial', 'Historial', CLOCK], ['perfil', 'Perfil', USER_T]];
-document.body.insertAdjacentHTML('beforeend', `<nav class="tabs off" id="tabs"><div class="in"><span class="ind"></span>${TABS.map(([h,n,i],k)=>`<button class="tab" data-k="${k}" onclick="tabTap('${h}')">${i}<span>${n}</span></button>`).join('')}</div></nav>`);
+const SHIELD = svg('<path d="M12 3.2 5 5.8v5.6c0 4.4 3 7.8 7 9.4 4-1.6 7-5 7-9.4V5.8z" stroke-width="1.9"/><path d="m9 12 2.2 2.2L15.2 10" stroke-width="1.9"/>');
+const CAMBIG = svg('<path d="M3.5 8.5A2 2 0 0 1 5.5 6.5h2.2l1.6-2.2h5.4l1.6 2.2h2.2a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" stroke-width="2"/><circle cx="12" cy="13" r="3.7" stroke-width="2"/>');
+const TABS = [['', 'Inicio', HOME_I], ['historial', 'Historial', CLOCK], ['alergias', 'Alergias', SHIELD], ['perfil', 'Perfil', USER_T]];
+const TAB_COL = [0, 1, 3, 4];   // columna de cada pestaña; la 2 es el botón de escanear
+document.body.insertAdjacentHTML('beforeend', `<nav class="tabs off" id="tabs"><div class="in"><span class="ind"></span>${TABS.map(([h,n,i],k)=>`<button class="tab" data-k="${k}" style="grid-column:${TAB_COL[k]+1}" onclick="tabTap('${h}')">${i}<span>${n}</span></button>`).join('')}<button class="tscan" style="grid-column:3;grid-row:1" onclick="scanTap()" aria-label="Escanear un producto">${CAMBIG}</button></div></nav>`);
+function scanTap(){ if(navigator.vibrate) navigator.vibrate(12); scan() }
 const tabsEl = document.getElementById('tabs');
 let curTab = 0, prevView = null, inApp = 0;
 function setTabs(k){
   tabsEl.classList.toggle('off', k<0);
   if(k<0) return;
-  curTab = k; tabsEl.style.setProperty('--t', k);
+  curTab = k; const c=TAB_COL[k]; tabsEl.style.setProperty('--x', `calc(${c>2?c-.5:c+.5} * (100% - 84px) / 4 + ${c>2?84:0}px - 28px)`);
   tabsEl.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on', +b.dataset.k===k));
 }
 function tabTap(h){
@@ -767,7 +780,7 @@ function route(){
   if(!P || !P.ok_at){ step=step||0; setTabs(-1); prevView=null; return onboarding() }
   const h=location.hash.slice(1);
   const m=h.match(/^p=(\d{6,14})$/);
-  const view = m ? 'p' : h==='historial' ? 1 : h==='perfil' ? 2 : 0;
+  const view = m ? 'p' : h==='historial' ? 1 : h==='alergias' ? 2 : h==='perfil' ? 3 : 0;
   pendingAnim = view==='p' ? (prevView==='p' ? 'fade' : 'push')
     : prevView==='p' ? 'pop'
     : prevView===null || prevView===view ? 'fade' : view>prevView ? 'right' : 'left';
@@ -775,7 +788,8 @@ function route(){
   if(m){ setTabs(curTab); return openProduct(m[1]) }
   setTabs(view);
   if(view===1) return historyPage();
-  if(view===2) return profile();
+  if(view===2) return allergiesPage();
+  if(view===3) return profile();
   home();
 }
 const topBar = title => `<div class="tbar"><button class="back" onclick="back()">${BACK}Atrás</button><span class="tt">${title}</span></div>`;
@@ -870,7 +884,7 @@ function bindExtras(obj, save){
    ========================================================================== */
 function mineHtml(dark){
   const items=[...P.allergens.map(k=>`<span class="pill">${icon(k)}${esc(ALG_BY[k].n)}</span>`), ...(P.extras||[]).map(x=>`<span class="pill">${icon('otro')}${esc(x)}</span>`)];
-  return `${dark?'Comprobado para:':'Buscamos:'} ${items.join('')} <span>${P.traces?'· toleras trazas':'· sin trazas'}</span> <button onclick="go('perfil')">cambiar</button>`;
+  return `${dark?'Comprobado para:':'Buscamos:'} ${items.join('')} <span>${P.traces?'· toleras trazas':'· sin trazas'}</span> <button onclick="go('alergias')">cambiar</button>`;
 }
 function home(){
   theme('light'); window.scrollTo(0,0);
@@ -879,9 +893,9 @@ function home(){
   root.innerHTML = `<div class="page home">
       <div class="bar">${brandHtml()}</div>
       <h1 class="ltitle">${first?`Hola, <em>${esc(first)}</em>`:'<em>Hola</em>'}</h1>
-      <button class="bigscan" onclick="scan()"><span class="sico">${SCANI}</span><span><b>Escanear producto</b><span>Apunta al código de barras del envase</span></span></button>
+      <p class="lead">Toca la cámara de abajo para escanear un producto.</p>
       <div class="qa"><button class="press" onclick="typeCode()">${KEYS}<span>Escribir el número</span></button>${photoCodeBtn('press','Código desde una foto')}</div>
-      <div class="sec">Tus alergias<button onclick="go('perfil')">Editar</button></div>
+      <div class="sec">Tus alergias<button onclick="go('alergias')">Editar</button></div>
       <div class="chips">${P.allergens.map(k=>`<span class="chip">${icon(k)}${esc(ALG_BY[k].n)}</span>`).join('')}${(P.extras||[]).map(x=>`<span class="chip">${icon('otro')}${esc(x)}</span>`).join('')}<span class="chip soft">${P.traces?'Toleras trazas':'Sin trazas'}</span></div>
       <div class="sec">Recientes${hist.length?`<button onclick="go('historial')">Ver todo</button>`:''}</div>
       ${hist.length?`<div class="rec">${hist.slice(0,10).map(recCard).join('')}</div>`
@@ -919,8 +933,7 @@ function historyPage(){
       ${hist.length?`<div class="seg" id="seg">${filters.map(([f,n])=>`<button data-f="${f}" class="${f===histFilter?'on':''}">${n}<i>${count(f)}</i></button>`).join('')}</div><div id="hl"></div>
         <button class="btn ghost danger" style="margin-top:18px;padding-left:0" onclick="clearHist()">Borrar historial</button>`
       :`<div class="empty">${CLOCK}Todavía no has escaneado nada.<br>Cuando lo hagas, lo tendrás aquí ordenado por días.</div>`}
-    </div>
-    <button class="scanfab" onclick="scan()" aria-label="Escanear">${SCANI}</button>`;
+    </div>`;
   const draw=()=>{
     const hl=document.getElementById('hl'); if(!hl) return;
     let last=null, i=0, out='';
@@ -1174,7 +1187,7 @@ function result(p){
       <div class="meta"><span>Código ${esc(p.code)}</span>${p.mod?`<span>Datos actualizados el ${esc(new Date(p.mod*1000).toLocaleDateString('es-ES'))}</span>`:''}</div>
     </div>
     </div>
-    <button class="scanfab" onclick="scan()" aria-label="Escanear otro producto">${SCANI}</button>`;
+`;
   enter();
   bindOcr(p);
   if(canOcr) runOcr(p, p.iimg.replace(/\.\d+\.jpg$/, '.full.jpg'), 'off');
@@ -1293,6 +1306,29 @@ function notFound(code, offline, err){
 /* ==========================================================================
    Perfil
    ========================================================================== */
+const markSaved=()=>{ saveP(); const s=document.getElementById('saved'); if(s){ s.classList.add('on'); clearTimeout(s._t); s._t=setTimeout(()=>s.classList.remove('on'),1400) } };
+const TR_TXT = t => t ? 'Los productos que solo «pueden contener» algo tuyo saldrán en naranja.' : 'Si pone «puede contener» algo tuyo, saldrá como no apto.';
+function allergiesPage(){
+  theme('light'); window.scrollTo(0,0);
+  root.innerHTML = `<div class="page profile">
+      <div class="ptop"><h1 class="ltitle">Alergias</h1><span class="saved" id="saved">Guardado ✓</span></div>
+      <p class="lead" style="margin-top:-6px">Marca lo que no puedes comer. Los cambios se aplican también a lo que ya has escaneado.</p>
+      <div class="sec">Alérgenos</div>
+      <div class="atiles" id="tiles">${ALG.map(a=>tileA(a,P.allergens)).join('')}</div>
+      <div class="sec">Trazas</div>
+      <label class="card sw"><span><b>Tolero las trazas</b><small id="trs">${TR_TXT(P.traces)}</small></span><input type="checkbox" class="tgl" id="tr" ${P.traces?'checked':''}></label>
+      <div class="sec">Otras cosas que evitas</div>
+      ${extrasHtml(P.extras)}
+    </div>`;
+  enter();
+  bindTiles(k=>{
+    if(P.allergens.length===1 && P.allergens[0]===k && !(P.extras||[]).length){ toast('Deja al menos un alérgeno marcado'); return false }
+    P.allergens = P.allergens.includes(k) ? P.allergens.filter(z=>z!==k) : [...P.allergens,k]; markSaved();
+  });
+  const tr=document.getElementById('tr');
+  tr.onchange=()=>{ P.traces=tr.checked; if(navigator.vibrate) navigator.vibrate(6); document.getElementById('trs').textContent=TR_TXT(P.traces); markSaved() };
+  bindExtras(P, markSaved);
+}
 function profile(){
   theme('light'); window.scrollTo(0,0);
   const hist=L.get('historial',[]).map(p=>analyze(p,P).s);
@@ -1309,31 +1345,18 @@ function profile(){
         <div class="ok"><b>${hist.filter(s=>s==='ok').length}</b><span>Aptos</span></div>
         <div class="bad"><b>${hist.filter(s=>s==='bad').length}</b><span>No aptos</span></div>
       </div>
-      <div class="sec">Mis alergias</div>
-      <div class="atiles" id="tiles">${ALG.map(a=>tileA(a,P.allergens)).join('')}</div>
-      <div class="sec">Trazas</div>
-      <label class="card sw"><span><b>Tolero las trazas</b><small id="trs">${P.traces?'Los productos que solo «pueden contener» algo tuyo saldrán en naranja.':'Si pone «puede contener» algo tuyo, saldrá como no apto.'}</small></span><input type="checkbox" class="tgl" id="tr" ${P.traces?'checked':''}></label>
-      <div class="sec">Otras cosas que evitas</div>
-      ${extrasHtml(P.extras)}
+      <div class="sec">Mis alergias<button onclick="go('alergias')">Editar</button></div>
+      <div class="chips">${P.allergens.map(k=>`<span class="chip">${icon(k)}${esc(ALG_BY[k].n)}</span>`).join('')}${(P.extras||[]).map(x=>`<span class="chip">${icon('otro')}${esc(x)}</span>`).join('')}<span class="chip soft">${P.traces?'Toleras trazas':'Sin trazas'}</span></div>
       <div class="sec">Privacidad</div>
       <div class="card small" style="color:var(--ink-2)">No hay cuenta ni servidor propio: tus alergias y tu historial están solo en este navegador. Para buscar un producto solo se envía su código de barras a Open Food Facts.</div>
       <button class="btn line block danger" style="margin-top:22px" onclick="wipe()">Borrar mis datos</button>
       <p class="foot-note">comprasegura · datos de Open Food Facts</p>
     </div>`;
   enter();
-  const saved=()=>{ saveP(); const s=document.getElementById('saved'); if(s){ s.classList.add('on'); clearTimeout(s._t); s._t=setTimeout(()=>s.classList.remove('on'),1400) } };
-  bindTiles(k=>{
-    if(P.allergens.length===1 && P.allergens[0]===k && !(P.extras||[]).length){ toast('Deja al menos un alérgeno marcado'); return false }
-    P.allergens = P.allergens.includes(k) ? P.allergens.filter(z=>z!==k) : [...P.allergens,k]; saved();
-  });
-  const tr=document.getElementById('tr');
-  tr.onchange=()=>{ P.traces=tr.checked; if(navigator.vibrate) navigator.vibrate(6);
-    document.getElementById('trs').textContent = P.traces?'Los productos que solo «pueden contener» algo tuyo saldrán en naranja.':'Si pone «puede contener» algo tuyo, saldrá como no apto.'; saved() };
   const ni=document.getElementById('nm'), av=document.getElementById('avt');
   ni.oninput=()=>{ const v=ni.value.trim(); av.innerHTML = v ? esc(v[0].toUpperCase()) : USER_T };
-  ni.onchange=()=>{ P.name=ni.value.trim(); saved() };
+  ni.onchange=()=>{ P.name=ni.value.trim(); markSaved() };
   ni.onkeydown=e=>{ if(e.key==='Enter') ni.blur() };
-  bindExtras(P, saved);
 }
 function wipe(){
   if(!confirm('Se borrarán tus alergias y la lista de productos escaneados de este móvil. ¿Seguir?')) return;
