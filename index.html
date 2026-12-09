@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12352b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="comprasegura">
+<title>comprasegura · ¿lo puedo comer?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..700&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest:#12352b; --forest-2:#1b4a3c; --forest-3:#2a6150; --mint:#bfe8cf; --lime:#d9f26b;
+  --cream:#f5f1e8; --card:#fffdf8; --ink:#17201c; --ink-2:#4d5853; --ink-3:#86908b; --line:#e3ded2; --line-2:#cfc8b8;
+  --ok:#1d8a57; --ok-soft:#dcf1e4; --warn:#b97a0c; --warn-soft:#f8ecd0; --bad:#c4442a; --bad-soft:#f9e0d8;
+  --serif:"Fraunces", Georgia, serif; --sans:"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box} [hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh}
+button,input{font:inherit;color:inherit} button{cursor:pointer}
+a{color:inherit}
+.ico{width:22px;height:22px;flex:none}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.shell{max-width:560px;margin:0 auto;min-height:100vh;position:relative}
+.muted{color:var(--ink-3)} .small{font-size:13.5px}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes popIn{from{opacity:0;transform:scale(.4)}}
+@keyframes float{50%{transform:translateY(-10px) rotate(6deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.enter>*{animation:rise .6s var(--ease) both;animation-delay:calc(var(--i,0)*60ms)}
+
+/* ---------- botones ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:999px;padding:15px 22px;font-weight:650;font-size:16px;transition:transform .15s var(--ease), box-shadow .25s, background .2s;text-decoration:none}
+.btn:active{transform:scale(.97)}
+.btn.lime{background:var(--lime);color:var(--forest)}
+.btn.forest{background:var(--forest);color:var(--cream)}
+.btn.line{background:transparent;border:1.5px solid var(--line-2);color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink-2);padding:10px 12px}
+.btn.block{width:100%}
+.btn.sm{padding:9px 15px;font-size:14px}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.btn svg{width:20px;height:20px}
+
+/* ---------- barra ---------- */
+.bar{display:flex;align-items:center;gap:10px;padding:calc(16px + env(safe-area-inset-top)) 20px 16px}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none}
+.logo-mark{width:26px;height:26px;color:var(--lime)}
+.word{font-family:var(--serif);font-size:20px;font-weight:600;letter-spacing:-.02em}
+.word i{font-weight:400}
+.sp{flex:1}
+.av{width:38px;height:38px;border-radius:50%;border:none;background:var(--forest);color:var(--lime);display:grid;place-items:center}
+.av svg{width:20px;height:20px}
+.light .logo-mark{color:var(--forest)}
+
+/* ---------- bienvenida / pasos (fondo oscuro) ---------- */
+.dark{background:var(--forest);color:var(--cream);min-height:100vh;min-height:100dvh;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.dark::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 400px at 85% -10%, rgba(217,242,107,.16), transparent 60%), radial-gradient(500px 500px at -10% 110%, rgba(191,232,207,.12), transparent 60%);pointer-events:none}
+.floaters{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.floaters span{position:absolute;color:rgba(191,232,207,.26);animation:float 7s ease-in-out infinite}
+.floaters .ico{width:34px;height:34px}
+.welcome{position:relative;padding:4vh 24px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;flex:1}
+.welcome h1{font-family:var(--serif);font-weight:400;font-size:clamp(46px,13vw,74px);line-height:.95;letter-spacing:-.045em;margin:auto 0 18px;font-variation-settings:"opsz" 144}
+.welcome h1 em{color:var(--lime)}
+.welcome p{color:rgba(245,241,232,.75);font-size:18px;max-width:430px;margin:0 0 30px}
+.steps{position:relative;padding:4px 24px 130px}
+.progress{display:flex;gap:6px;margin:6px 0 30px}
+.progress i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;position:relative}
+.progress i::after{content:"";position:absolute;inset:0;background:var(--lime);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
+.progress i.on::after{transform:scaleX(1)}
+.step-n{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mint);font-weight:700}
+.steps h2{font-family:var(--serif);font-weight:400;font-size:38px;line-height:1.02;letter-spacing:-.03em;margin:10px 0 10px}
+.steps h2 em{color:var(--lime)}
+.steps .sub{color:rgba(245,241,232,.7);margin:0 0 26px}
+.slide-in{animation:slideIn .5s var(--ease) both}
+.slide-back{animation:slideBack .5s var(--ease) both}
+@keyframes slideIn{from{opacity:0;transform:translateX(40px)}}
+@keyframes slideBack{from{opacity:0;transform:translateX(-40px)}}
+.atiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (min-width:480px){.atiles{grid-template-columns:repeat(4,1fr)}}
+.at{position:relative;border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);border-radius:18px;padding:16px 6px 12px;color:rgba(245,241,232,.82);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:600;line-height:1.15;text-align:center;transition:background .25s, border-color .25s, color .25s}
+.at .ico{width:30px;height:30px}
+.at .ck{position:absolute;top:7px;right:7px;width:20px;height:20px;border-radius:50%;background:var(--forest);display:grid;place-items:center;transform:scale(0);transition:transform .35s var(--spring)}
+.at.sel{background:var(--lime);border-color:var(--lime);color:var(--forest);animation:pop .35s var(--spring)}
+.at.sel .ck{transform:scale(1)}
+.light .at{border-color:var(--line);background:var(--card);color:var(--ink-2)}
+.light .at.sel{background:var(--forest);border-color:var(--forest);color:var(--cream)}
+.light .at .ck{background:var(--lime);color:var(--forest)}
+.choice{display:block;width:100%;text-align:left;border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);border-radius:20px;padding:18px 18px 18px 58px;position:relative;margin-bottom:12px;color:var(--cream);transition:.25s}
+.choice b{display:block;font-family:var(--serif);font-weight:500;font-size:21px;letter-spacing:-.01em;margin-bottom:3px}
+.choice span{color:rgba(245,241,232,.7);font-size:14.5px}
+.choice::before{content:"";position:absolute;left:18px;top:20px;width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.35);transition:.3s var(--spring)}
+.choice.sel{border-color:var(--lime);background:rgba(217,242,107,.08)}
+.choice.sel::before{border:7px solid var(--lime)}
+.light .choice{border-color:var(--line);background:var(--card);color:var(--ink)}
+.light .choice span{color:var(--ink-2)}
+.light .choice::before{border-color:var(--line-2)}
+.light .choice.sel{border-color:var(--forest);background:#fff}
+.light .choice.sel::before{border-color:var(--forest)}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:16px 24px calc(16px + env(safe-area-inset-bottom));z-index:10;background:linear-gradient(to top, var(--forest) 60%, transparent)}
+.foot .in{max-width:512px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.light .foot{background:linear-gradient(to top, var(--cream) 60%, transparent)}
+.consent{display:flex;gap:12px;align-items:flex-start;margin-top:22px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.16);font-size:14px;line-height:1.45;color:rgba(245,241,232,.85);cursor:pointer}
+.consent input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--lime)}
+.consent.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+
+/* ---------- otras cosas que evitas ---------- */
+.extras{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.xchip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:7px 8px 7px 14px;font-size:14.5px;font-weight:600;background:var(--lime);color:var(--forest);animation:popIn .3s var(--spring) both}
+.xchip button{border:none;background:rgba(18,53,43,.12);border-radius:50%;width:22px;height:22px;display:grid;place-items:center;padding:0;color:inherit}
+.light .xchip{background:var(--forest);color:var(--cream)}
+.light .xchip button{background:rgba(255,255,255,.15)}
+.xadd{display:flex;gap:8px}
+.xadd input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.16);border-radius:14px;color:var(--cream);font-size:17px;padding:12px 14px}
+.xadd input:focus{outline:none;border-color:var(--lime)}
+.light .xadd input{background:var(--card);border-color:var(--line);color:var(--ink)}
+.light .xadd input:focus{border-color:var(--forest)}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.sugg button{border:1.5px dashed rgba(255,255,255,.25);background:none;border-radius:99px;padding:5px 12px;font-size:13.5px;color:rgba(245,241,232,.75)}
+.light .sugg button{border-color:var(--line-2);color:var(--ink-2)}
+
+/* ---------- inicio ---------- */
+.home{padding:0 20px 120px}
+.hi{font-family:var(--serif);font-weight:400;font-size:40px;line-height:1.02;letter-spacing:-.035em;margin:10px 0 22px}
+.hi em{color:var(--forest-3)}
+.bigscan{position:relative;display:block;width:100%;border:none;border-radius:28px;padding:26px 22px 22px;background:var(--forest);color:var(--cream);text-align:left;overflow:hidden;box-shadow:0 24px 40px -24px rgba(18,53,43,.8);transition:transform .3s var(--spring)}
+.bigscan:hover{transform:translateY(-3px)}
+.bigscan::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;border:30px solid rgba(217,242,107,.1)}
+.bigscan .bc{display:flex;gap:4px;height:64px;align-items:stretch;position:relative;width:170px;margin-bottom:20px}
+.bigscan .bc i{background:var(--cream);border-radius:1px}
+.bigscan .bc::after{content:"";position:absolute;left:-10px;right:-10px;height:3px;border-radius:3px;background:var(--lime);box-shadow:0 0 14px var(--lime);animation:sweep 1.8s ease-in-out infinite alternate}
+@keyframes sweep{from{top:-4px}to{top:64px}}
+.bigscan b{display:block;font-family:var(--serif);font-weight:400;font-size:30px;letter-spacing:-.025em;line-height:1.05}
+.bigscan span{display:block;color:rgba(245,241,232,.72);font-size:15px;margin-top:6px}
+.bigscan .go{display:inline-flex;align-items:center;gap:8px;margin-top:18px;background:var(--lime);color:var(--forest);border-radius:99px;padding:11px 18px;font-weight:700;font-size:15px}
+.typecode{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;font-weight:600;color:var(--ink-2);text-align:left}
+.typecode svg{width:22px;height:22px;color:var(--forest)}
+.mine{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:18px;font-size:13.5px;color:var(--ink-2)}
+.mine .pill{display:inline-flex;align-items:center;gap:5px;background:#ebe5d8;border-radius:99px;padding:4px 10px 4px 6px;font-weight:600}
+.mine .pill .ico{width:16px;height:16px}
+.mine button{background:none;border:none;color:var(--forest-3);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:4px}
+.sec{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--ink-3);margin:30px 0 10px;display:flex;align-items:center}
+.sec button{margin-left:auto;background:none;border:none;font-size:12px;letter-spacing:normal;text-transform:none;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px}
+.hist a{display:flex;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px solid var(--line);text-decoration:none;transition:padding .25s var(--ease)}
+.hist a:hover{padding-left:10px}
+.thumb{width:50px;height:50px;border-radius:14px;background:#ebe5d8 center/contain no-repeat;flex:none;position:relative;display:grid;place-items:center;color:var(--ink-3)}
+.thumb svg{width:22px;height:22px}
+.thumb .dot{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;border:2.5px solid var(--cream);display:grid;place-items:center;color:#fff}
+.thumb .dot svg{width:11px;height:11px}
+.dot.ok{background:var(--ok)} .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad)} .dot.unknown{background:var(--ink-3)}
+.hist .t{flex:1;min-width:0}
+.hist .t b{display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist .t span{font-size:13px;font-weight:600}
+.hist .t span.ok{color:var(--ok)} .hist .t span.warn{color:var(--warn)} .hist .t span.bad{color:var(--bad)} .hist .t span.unknown{color:var(--ink-3)}
+.empty-h{padding:22px 18px;border:1.5px dashed var(--line-2);border-radius:18px;color:var(--ink-2);font-size:14.5px;text-align:center}
+
+/* ---------- cámara ---------- */
+.cam{position:fixed;inset:0;background:#000;z-index:40;color:#fff;animation:fade .25s both}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam .shade{position:absolute;inset:0;pointer-events:none}
+.cam .frame{position:absolute;left:50%;top:44%;width:min(82vw,380px);height:min(42vw,190px);transform:translate(-50%,-50%);border-radius:22px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55);transition:box-shadow .3s}
+.cam .frame i{position:absolute;width:34px;height:34px;border:4px solid var(--lime)}
+.cam .frame i:nth-child(1){left:-2px;top:-2px;border-right:none;border-bottom:none;border-radius:20px 0 0 0}
+.cam .frame i:nth-child(2){right:-2px;top:-2px;border-left:none;border-bottom:none;border-radius:0 20px 0 0}
+.cam .frame i:nth-child(3){left:-2px;bottom:-2px;border-right:none;border-top:none;border-radius:0 0 0 20px}
+.cam .frame i:nth-child(4){right:-2px;bottom:-2px;border-left:none;border-top:none;border-radius:0 0 20px 0}
+.cam .laser{position:absolute;left:14px;right:14px;top:50%;height:2px;background:var(--lime);box-shadow:0 0 12px 2px rgba(217,242,107,.8);animation:laser 1.6s ease-in-out infinite alternate}
+@keyframes laser{from{top:18%}to{top:82%}}
+.cam .frame.hit{box-shadow:0 0 0 100vmax rgba(18,53,43,.75)}
+.cam .frame.hit i{border-color:#fff}
+.cam .top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+.cam .round{width:46px;height:46px;border-radius:50%;border:none;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;display:grid;place-items:center}
+.cam .round svg{width:22px;height:22px}
+.cam .round.on{background:var(--lime);color:var(--forest)}
+.cam .hint{position:absolute;left:0;right:0;top:calc(44% + min(21vw,95px) + 24px);text-align:center;padding:0 30px;font-size:16px;font-weight:600;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.cam .hint small{display:block;font-weight:500;opacity:.75;font-size:14px;margin-top:4px}
+.cam .bottom{position:absolute;left:0;right:0;bottom:0;padding:16px 20px calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+.cam .bottom .btn{background:rgba(255,255,255,.14);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.cam .msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;background:var(--forest)}
+.cam .msg h3{font-family:var(--serif);font-weight:400;font-size:30px;letter-spacing:-.02em;margin:0 0 10px}
+.cam .msg p{color:rgba(245,241,232,.75);margin:0 0 24px;max-width:380px}
+
+/* ---------- escribir el código ---------- */
+.sheet-bg{position:fixed;inset:0;z-index:55;background:rgba(10,25,20,.5);animation:fade .2s both;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;background:var(--cream);border-radius:26px 26px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));animation:sheetUp .4s var(--ease) both}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+.sheet h3{font-family:var(--serif);font-weight:400;font-size:28px;letter-spacing:-.02em;margin:0 0 4px}
+.sheet p{margin:0 0 16px;color:var(--ink-2);font-size:14.5px}
+.codein{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;font-size:26px;letter-spacing:.12em;font-variant-numeric:tabular-nums;font-weight:600}
+.codein:focus{outline:none;border-color:var(--forest)}
+.sheet .row{display:flex;gap:10px;margin-top:14px}
+.sheet .row .btn{flex:1}
+
+/* ---------- buscando ---------- */
+.look{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:24px;text-align:center}
+.pack{width:150px;height:190px;border-radius:16px;background:var(--card);position:relative;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);transform:rotate(-4deg);animation:rise .5s var(--spring) both;padding:20px 18px}
+.pack i{display:block;height:7px;border-radius:4px;background:#e4ddcc;margin:9px 0}
+.pack i.t{height:12px;width:70%;background:#d3c9b3;margin-bottom:16px}
+.pack .bcs{position:absolute;left:18px;right:18px;bottom:16px;height:34px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 9px)}
+.pack .beam{position:absolute;left:0;right:0;height:50px;top:-50px;background:linear-gradient(to bottom, transparent, rgba(217,242,107,.55));border-bottom:2px solid var(--lime);animation:beam 1.1s ease-in-out infinite}
+@keyframes beam{to{top:100%}}
+.look h3{font-family:var(--serif);font-weight:400;font-size:28px;margin:32px 0 6px;letter-spacing:-.02em}
+.look p{color:rgba(245,241,232,.7);margin:0;font-variant-numeric:tabular-nums}
+.ticks{display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.ticks span{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;color:var(--mint);animation:popIn .45s var(--spring) both}
+
+/* ---------- resultado ---------- */
+.rhead{color:var(--cream);padding:0 0 28px;border-radius:0 0 32px 32px;position:relative;overflow:hidden;background:var(--forest)}
+.rhead::before{content:"";position:absolute;inset:0;background:radial-gradient(500px 300px at 100% 0, rgba(255,255,255,.1), transparent 60%);pointer-events:none}
+.rhead.warn{background:#5b3f07} .rhead.bad{background:#5c1f12} .rhead.unknown{background:#2f3a35}
+.rhead .in{padding:4px 22px 0;position:relative}
+.prod{display:flex;gap:16px;align-items:center}
+.pimg{width:84px;height:84px;border-radius:20px;background:#fff center/contain no-repeat;flex:none;box-shadow:0 10px 24px -10px rgba(0,0,0,.6);display:grid;place-items:center;color:var(--ink-3)}
+.pimg svg{width:34px;height:34px}
+.pname{font-family:var(--serif);font-weight:400;font-size:clamp(24px,6.6vw,32px);line-height:1.05;letter-spacing:-.025em;margin:0}
+.pbrand{font-size:14px;color:rgba(245,241,232,.7);margin-top:5px}
+.verd{display:flex;align-items:center;gap:16px;margin-top:24px}
+.badge{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;flex:none;animation:popIn .6s .15s var(--spring) both}
+.badge svg{width:40px;height:40px}
+.rhead.ok .badge{background:var(--lime);color:var(--forest)}
+.rhead.warn .badge{background:#f2b84b;color:#4a3205}
+.rhead.bad .badge{background:#ff8a6e;color:#4a1409}
+.rhead.unknown .badge{background:rgba(255,255,255,.16);color:#fff;font-family:var(--serif);font-size:40px}
+.verd h2{font-family:var(--serif);font-weight:400;font-size:clamp(36px,10vw,48px);line-height:.95;letter-spacing:-.04em;margin:0}
+.verd p{margin:6px 0 0;color:rgba(245,241,232,.82);font-size:15px;line-height:1.35}
+.why{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-direction:column;gap:8px}
+.why li{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.09);border-radius:16px;padding:12px 14px;animation:rise .5s var(--ease) both;animation-delay:calc(var(--i,0)*80ms + 300ms)}
+.why li .ico{width:26px;height:26px;color:var(--lime);margin-top:1px}
+.rhead.bad .why li .ico{color:#ff8a6e} .rhead.warn .why li .ico{color:#f2b84b}
+.why li b{display:block;font-weight:650;font-size:16px}
+.why li span{display:block;font-size:13.5px;color:rgba(245,241,232,.75);margin-top:2px}
+.why li q{quotes:"«" "»";font-style:italic}
+.forwho{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:18px;font-size:13px;color:rgba(245,241,232,.7)}
+.forwho .pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.1);border-radius:99px;padding:4px 10px 4px 6px;color:var(--cream)}
+.forwho .pill .ico{width:16px;height:16px}
+.forwho button{background:none;border:none;color:var(--lime);font-weight:650;padding:4px 6px;text-decoration:underline;text-underline-offset:3px}
+.body{padding:6px 20px 0}
+.body h4{font-family:var(--serif);font-style:italic;font-weight:400;font-size:23px;margin:26px 0 10px;letter-spacing:-.01em}
+.agl{display:flex;flex-wrap:wrap;gap:6px}
+.ag{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:5px 10px 5px 7px;font-size:13px;font-weight:600;background:#ebe5d8;color:var(--ink-2)}
+.ag .ico{width:17px;height:17px}
+.ag.c{background:var(--bad);color:#fff} .ag.t{background:var(--warn-soft);color:#7a5108;outline:1.5px dashed var(--warn);outline-offset:-1.5px}
+.ag.tn{background:transparent;outline:1.5px dashed var(--line-2);outline-offset:-1.5px;color:var(--ink-3)}
+.ingr{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;font-size:15px;line-height:1.6;color:var(--ink-2)}
+.ingr mark{background:var(--bad-soft);color:var(--bad);font-weight:700;border-radius:4px;padding:0 3px}
+.ingr mark.t{background:var(--warn-soft);color:#7a5108}
+.ingr mark.o{background:#ebe5d8;color:var(--ink);font-weight:650}
+.ingr .lang{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);background:#ebe5d8;border-radius:6px;padding:2px 7px;margin-bottom:8px}
+.disc{margin:24px 0 0;padding:14px 16px;border-radius:16px;background:#ebe5d8;font-size:13.5px;color:var(--ink-2);display:flex;gap:10px}
+.disc a{color:inherit;font-weight:650}
+.meta{margin-top:14px;font-size:12.5px;color:var(--ink-3);display:flex;gap:6px 14px;flex-wrap:wrap}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:12;box-shadow:0 14px 30px -10px rgba(18,53,43,.6);animation:fabIn .6s .6s var(--spring) both;white-space:nowrap}
+@keyframes fabIn{from{opacity:0;transform:translate(-50%,20px)}}
+.fab svg{color:var(--lime)}
+.nf{padding:6px 20px 0}
+.nf .codebox{display:inline-block;font-variant-numeric:tabular-nums;letter-spacing:.1em;font-weight:700;background:#ebe5d8;border-radius:10px;padding:6px 12px;margin:2px 0 16px}
+
+/* ---------- perfil ---------- */
+.profile{padding:0 20px 130px}
+.profile h1{font-family:var(--serif);font-weight:400;font-size:40px;letter-spacing:-.03em;margin:10px 0 8px}
+.saved{font-size:13px;color:var(--ok);font-weight:650;opacity:0;transition:opacity .3s}
+.saved.on{opacity:1}
+
+.toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,20px);background:var(--ink);color:var(--cream);padding:11px 18px;border-radius:14px;font-size:14.5px;z-index:70;opacity:0;transition:.35s var(--spring);pointer-events:none;max-width:calc(100vw - 40px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.spinner{width:30px;height:30px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:var(--lime);animation:spin .8s linear infinite;display:inline-block}
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+<div class="shell" id="root"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ==========================================================================
+   comprasegura · escáner de alérgenos para productos del supermercado.
+   App independiente: no usa cuentas ni servidor propio. El perfil se guarda
+   solo en este móvil; los datos de los productos vienen de Open Food Facts
+   (base de datos abierta y colaborativa). A Open Food Facts solo se le envía
+   el número del código de barras, nunca tus alergias.
+   ========================================================================== */
+
+/* Los 14 alérgenos de declaración obligatoria (Reglamento UE 1169/2011).
+   off: nombre de la etiqueta en Open Food Facts.
+   w: palabras que, si aparecen en los ingredientes, indican ese alérgeno (sin tildes; valen plurales). */
+const ALG = [
+  {k:'gluten', n:'Gluten', off:'gluten', w:['gluten','trigo','cebada','centeno','avena','espelta','kamut','triticale','malta','seitan','cuscus','bulgur','wheat','barley','rye','oat','spelt']},
+  {k:'crust', n:'Crustáceos', off:'crustaceans', w:['crustaceo','gamba','langostino','cangrejo','bogavante','langosta','cigala','camaron','krill','carabinero','shrimp','prawn','crab','lobster','crustacean']},
+  {k:'huevo', n:'Huevo', off:'eggs', w:['huevo','ovoproducto','albumina','ovoalbumina','lisozima','yema','egg']},
+  {k:'pescado', n:'Pescado', off:'fish', w:['pescado','atun','bacalao','salmon','merluza','anchoa','sardina','caballa','abadejo','surimi','colin','lubina','dorada','trucha','boqueron','fish','tuna','anchovy']},
+  {k:'cacahuete', n:'Cacahuetes', off:'peanuts', w:['cacahuete','cacahuate','mani','arachis','peanut']},
+  {k:'soja', n:'Soja', off:'soybeans', w:['soja','soya','edamame','tofu','soy','soybean']},
+  {k:'lacteos', n:'Lácteos', off:'milk', w:['leche','lactosa','nata','mantequilla','queso','yogur','yogurt','suero lacteo','suero de leche','lactosuero','caseina','caseinato','lactoalbumina','lactoglobulina','requeson','kefir','ghee','lacteo','milk','butter','cheese','whey','lactose','cream']},
+  {k:'frutos', n:'Frutos de cáscara', off:'nuts', w:['frutos de cascara','frutos secos','almendra','avellana','nuez','nueces','anacardo','pistacho','pacana','macadamia','almond','hazelnut','walnut','cashew','pistachio','pecan','nut']},
+  {k:'apio', n:'Apio', off:'celery', w:['apio','apionabo','celery','celeriac']},
+  {k:'mostaza', n:'Mostaza', off:'mustard', w:['mostaza','mustard']},
+  {k:'sesamo', n:'Sésamo', off:'sesame-seeds', w:['sesamo','ajonjoli','tahini','tahin','sesame']},
+  {k:'sulfitos', n:'Sulfitos', off:'sulphur-dioxide-and-sulphites', w:['sulfito','metabisulfito','bisulfito','anhidrido sulfuroso','dioxido de azufre','sulphite','sulfite','e ?22[0-8]']},
+  {k:'altramuces', n:'Altramuces', off:'lupin', w:['altramuz','altramuces','lupino','lupin','lupine']},
+  {k:'moluscos', n:'Moluscos', off:'molluscs', w:['molusco','mejillon','almeja','calamar','pulpo','sepia','chipiron','ostra','berberecho','vieira','navaja','caracol','mussel','clam','squid','octopus','oyster','mollusc']},
+];
+const ALG_BY = Object.fromEntries(ALG.map(a=>[a.k,a]));
+const OFF_TO = Object.fromEntries(ALG.map(a=>[a.off,a.k]));
+/* Más etiquetas de Open Food Facts que significan lo mismo */
+Object.assign(OFF_TO, {'nuts':'frutos','tree-nuts':'frutos','milk':'lacteos','lactose':'lacteos','sulphites':'sulfitos','sulfites':'sulfitos','sulphur-dioxide':'sulfitos','sesame':'sesamo','soy':'soja','soya':'soja','egg':'huevo','peanut':'cacahuete','crustacean':'crust','mollusc':'moluscos','celeriac':'apio'});
+const RX = Object.fromEntries(ALG.map(a=>[a.k, new RegExp('\\b(?:'+a.w.join('|')+')(?:s|es)?\\b','g')]));
+
+const ICON_PATHS = {
+  gluten:'<path d="M12 22V7"/><path d="M12 7c-1.4-1-1.4-3.2 0-4.5 1.4 1.3 1.4 3.5 0 4.5z"/><path d="M12 11.5c-2.2 0-3.9-1.3-4.5-3.3 2.2 0 3.9 1.3 4.5 3.3z"/><path d="M12 11.5c2.2 0 3.9-1.3 4.5-3.3-2.2 0-3.9 1.3-4.5 3.3z"/><path d="M12 16c-2.2 0-3.9-1.3-4.5-3.3 2.2 0 3.9 1.3 4.5 3.3z"/><path d="M12 16c2.2 0 3.9-1.3 4.5-3.3-2.2 0-3.9 1.3-4.5 3.3z"/>',
+  crust:'<path d="M19 7.5C14.5 4 6 5.5 6 12.5c0 3.2 2.2 5.5 5.3 5.5H14"/><path d="M6.6 10.2c2.2.1 3.6 1.4 3.7 3.6"/><path d="M9.3 7.2c1.9.8 3 2.4 3 4.6"/><path d="M13.2 6.1c1.4 1 2.1 2.6 1.9 4.4"/><path d="M19 7.5 22 5M19 7.5l1.2 3"/><path d="M11.5 18 9.5 21M14 18l1 3"/>',
+  huevo:'<path d="M12 2.8c3.6 0 6.5 5.7 6.5 10.4a6.5 6.5 0 0 1-13 0C5.5 8.5 8.4 2.8 12 2.8z"/><path d="M8.6 14.5a3.4 3.4 0 0 0 2.4 3.1" opacity=".55"/>',
+  pescado:'<path d="M2.5 12c3.2-4.4 8.6-6 12.8-3.6L21 5.5v13l-5.7-2.9C11.1 18 5.7 16.4 2.5 12z"/><circle cx="7.6" cy="11.2" r=".9" fill="currentColor" stroke="none"/><path d="M11.5 9.5c.8.8.8 4.2 0 5"/>',
+  cacahuete:'<path d="M9.2 3a4.4 4.4 0 0 1 4.4 5c-.2 1.4.6 2.2 1.9 2.8a4.6 4.6 0 1 1-6.2 6.2c-.6-1.3-1.4-2.1-2.8-1.9A4.4 4.4 0 1 1 9.2 3z"/><path d="M8 7.5h.01M10 9.5h.01M14.5 14.5h.01M16 17h.01" stroke-width="2.2"/>',
+  soja:'<path d="M4.5 19.5C4.5 11 11 4.5 19.5 4.5c0 8.5-6.5 15-15 15z"/><circle cx="9" cy="15" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="15" cy="9" r="1.8"/>',
+  lacteos:'<path d="M8.5 2.5h7v3l2.5 3.5V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20V9l2.5-3.5z"/><path d="M8.5 5.5h7"/><path d="M6 12.5c2-1 4-1 6 0s4 1 6 0"/>',
+  frutos:'<path d="M5 10.5C5 7 8 4.8 12 4.8s7 2.2 7 5.7H5z"/><path d="M6.3 10.5c0 5.3 2.7 9.7 5.7 9.7s5.7-4.4 5.7-9.7"/><path d="M12 4.8c0-1.4.6-2.3 1.8-2.8"/><path d="M8 8h.01M11 7.4h.01M14 7.6h.01M16.5 8.4h.01" stroke-width="2"/>',
+  apio:'<path d="M8 22c-.3-5.5-.6-9.8-1.6-13.5"/><path d="M12 22V8"/><path d="M16 22c.3-5.5.6-9.8 1.6-13.5"/><path d="M6.4 8.5C4.6 7 4.8 4.2 7 3.4c1.2 1.6 1 3.7-.6 5.1z"/><path d="M12 8c-1.6-1.3-1.6-3.8 0-5.3 1.6 1.5 1.6 4 0 5.3z"/><path d="M17.6 8.5c1.8-1.5 1.6-4.3-.6-5.1-1.2 1.6-1 3.7.6 5.1z"/>',
+  mostaza:'<path d="M10.5 1.8h3l.5 3.4h-4z"/><path d="M9 5.2h6l1.5 3.3V20a1.5 1.5 0 0 1-1.5 1.5H9A1.5 1.5 0 0 1 7.5 20V8.5z"/><path d="M7.5 11.5h9M7.5 16.5h9"/>',
+  sesamo:'<ellipse cx="8" cy="8.5" rx="2.1" ry="3.3" transform="rotate(-28 8 8.5)"/><ellipse cx="15.8" cy="9.5" rx="2.1" ry="3.3" transform="rotate(22 15.8 9.5)"/><ellipse cx="11" cy="16.5" rx="2.1" ry="3.3" transform="rotate(-62 11 16.5)"/>',
+  sulfitos:'<path d="M6.8 2.5h10.4l-.6 6a4.6 4.6 0 0 1-9.2 0z"/><path d="M12 13.2v7.3M8.3 21.5h7.4"/><path d="M7.1 6.8h9.8"/>',
+  altramuces:'<path d="M4.2 13.6a5.2 5.2 0 0 1 9.4-3 5.2 5.2 0 1 1-1.3 6.6 5.2 5.2 0 0 1-8.1-3.6z"/><path d="M9.5 11.2c-.7 1.3-.7 2.7 0 4M15.8 11.2c.7 1.3.7 2.7 0 4"/>',
+  moluscos:'<path d="M12 20.5 3.6 10.2a8.6 8.6 0 0 1 16.8 0z"/><path d="M12 20.5V4.4M12 20.5 7.2 5.6M12 20.5l4.8-14.9M12 20.5 4.3 8M12 20.5 19.7 8"/><path d="M9.5 20.5h5"/>',
+  otro:'<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
+};
+const icon = (k, cls='') => `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[k]||ICON_PATHS.otro}</svg>`;
+const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const CHECK = svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>');
+const CROSS = svg('<path d="M7 7l10 10M17 7 7 17"/>');
+const BANG  = svg('<path d="M12 6v8"/><path d="M12 18.5h.01" stroke-width="3.2"/>');
+const QM    = svg('<path d="M9.2 9a3 3 0 1 1 4.3 2.7c-.9.5-1.5 1.2-1.5 2.3"/><path d="M12 18.5h.01" stroke-width="3.2"/>');
+const SMALLCK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+const BARCODE = svg('<path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M17 6v12M20 6v12" stroke-width="1.8"/>');
+const SCANI = svg('<path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M7 12h10"/>');
+const KEYS  = svg('<rect x="2.5" y="6" width="19" height="12" rx="2.5" stroke-width="1.8"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8" stroke-width="2"/>');
+const USER  = svg('<circle cx="12" cy="8" r="3.6" stroke-width="2"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6" stroke-width="2"/>');
+const BOLT  = svg('<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z" stroke-width="2"/>');
+const CLOSE = svg('<path d="M6 6l12 12M18 6 6 18"/>');
+const BOX   = svg('<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z" stroke-width="1.6"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9" stroke-width="1.6"/>');
+const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><rect x="2" y="5" width="28" height="22" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10v12M11 10v12M14.5 10v12" stroke="currentColor" stroke-width="1.8" opacity=".55"/><path d="M17 16.4l3 3 5.5-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/* ---------- utilidades ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const listY = n => n.length<2 ? n.join('') : n.slice(0,-1).join(', ')+' y '+n.at(-1);
+const names = ks => listY(ks.map(k=>ALG_BY[k] ? ALG_BY[k].n.toLowerCase() : k));
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const L = {
+  get(k,d){ try{ return JSON.parse(localStorage.getItem('cs.'+k)) ?? d }catch{ return d } },
+  set(k,v){ try{ localStorage.setItem('cs.'+k, JSON.stringify(v)) }catch{} },
+  del(k){ localStorage.removeItem('cs.'+k) },
+};
+const root = document.getElementById('root');
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2800) }
+const theme = t => { document.body.style.background = t==='dark' ? 'var(--forest)' : 'var(--cream)'; document.querySelector('meta[name=theme-color]').content = t==='dark' ? '#12352b' : '#f5f1e8' };
+const stagger = el => { [...el.children].forEach((c,i)=>c.style.setProperty('--i',i)); el.classList.add('enter') };
+const brandHtml = () => `<a class="brand" href="#" onclick="event.preventDefault();go('')">${LOGO}<span class="word">compra<i>segura</i></span></a>`;
+
+/* Perfil: solo en este móvil */
+let P = L.get('perfil', null);                   // {allergens:[], traces:bool, extras:[], ok_at}
+let draft = L.get('borrador', {allergens:[], traces:false, extras:[]}), step=0;
+const saveP = () => L.set('perfil', P);
+
+/* ==========================================================================
+   Códigos de barras
+   ========================================================================== */
+/* Dígito de control de EAN-13, EAN-8, UPC-A (12) y GTIN-14 */
+function validCode(c){
+  if(!/^\d+$/.test(c) || ![8,12,13,14].includes(c.length)) return false;
+  const d=[...c].map(Number), chk=d.pop();
+  const s=d.reverse().reduce((a,x,i)=>a + x*(i%2===0?3:1), 0);
+  return (10 - s%10)%10 === chk;
+}
+/* UPC-E (8 dígitos que empiezan por 0 o 1) se pasa a UPC-A para buscarlo */
+function upcE2A(c){
+  const [ns,a,b,cc,d,e,f,chk]=c.split(''), mid = f<='2' ? a+b+f+'0000'+cc+d+e : f==='3' ? a+b+cc+'00000'+d+e : f==='4' ? a+b+cc+d+'00000'+e : a+b+cc+d+e+'0000'+f;
+  return ns+mid+chk;
+}
+
+/* ==========================================================================
+   Open Food Facts: buscar el producto por su código
+   ========================================================================== */
+const FIELDS = 'code,product_name,product_name_es,generic_name_es,brands,quantity,image_front_small_url,image_front_url,allergens_tags,traces_tags,allergens_from_ingredients,ingredients_text_es,ingredients_text,ingredients_text_en,lang,states_tags,last_modified_t';
+async function fetchProduct(code){
+  const tries=[code]; if(code.length===12) tries.push('0'+code); if(code.length===8 && /^[01]/.test(code)) tries.push(upcE2A(code), '0'+upcE2A(code));
+  for(const c of tries){
+    const ctrl=new AbortController(), to=setTimeout(()=>ctrl.abort(), 12000);
+    let r;
+    try{ r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${c}.json?lc=es&fields=${FIELDS}`, {signal:ctrl.signal}) }
+    finally{ clearTimeout(to) }
+    if(r.status===404) continue;
+    if(!r.ok) throw new Error('El servidor de productos no responde ('+r.status+')');
+    const j = await r.json();
+    if(j.status===1 && j.product) return slim(j.product, code);
+  }
+  return null;
+}
+/* Nos quedamos solo con lo que hace falta (se guarda en el historial) */
+function slim(p, code){
+  const es=(p.ingredients_text_es||'').trim(), en=(p.ingredients_text_en||'').trim(), any=(p.ingredients_text||'').trim();
+  const ingr = es || (p.lang==='es' ? any : '') || en || any;
+  const ilang = es || (p.lang==='es' && any) ? 'es' : en || (p.lang==='en' && any) ? 'en' : any ? (p.lang||'?') : '';
+  return {
+    code, name:(p.product_name_es||p.product_name||p.generic_name_es||'').trim(), brand:(p.brands||'').split(',')[0].trim(), qty:p.quantity||'',
+    img:p.image_front_small_url||p.image_front_url||'', at:p.allergens_tags||[], tt:p.traces_tags||[], ingr, ilang,
+    mod:p.last_modified_t||0,
+  };
+}
+
+/* ==========================================================================
+   El análisis: ¿lo puedo comer?
+   ========================================================================== */
+/* Etiquetas de Open Food Facts → nuestros alérgenos (a veces vienen en español o mal escritas) */
+function tagKeys(tags){
+  const out=new Set();
+  (tags||[]).forEach(t=>{
+    const b=norm(t).replace(/^[a-z]{2}:/,'');
+    if(OFF_TO[b]) return out.add(OFF_TO[b]);
+    const txt=b.replace(/-/g,' ');
+    if(/^(ninguno|none|no|sin alergenos)$/.test(txt)) return;
+    ALG.forEach(a=>{ RX[a.k].lastIndex=0; if(RX[a.k].test(txt)) out.add(a.k) });
+  });
+  return out;
+}
+/* Quitamos frases que engañarían a la búsqueda de palabras.
+   Sin cambiar la longitud del texto (se rellena con espacios), para poder resaltar luego las palabras en su sitio. */
+const blank = m => ' '.repeat(m.length);
+const keep = (m, g) => ' '.repeat(m.length-g.length) + g;
+function cleanText(s){
+  return norm(s).replace(/_/g,' ')
+    .replace(/\b(?:sin|libre de|exento de) gluten\b/g, blank)
+    .replace(/\bnuez moscada\b/g, blank)                                                  // especia, no es fruto de cáscara
+    .replace(/\b(?:leche|bebida|nata)s? de (coco|almendras?|avena|soja|arroz|avellanas?|anacardos?)\b/g, keep)  // vegetales: no son lácteos
+    .replace(/\b(?:mantequilla|crema)s? de (cacahuetes?|mani|almendras?|cacao)\b/g, keep)
+    .replace(/\bmanteca de cacao\b/g, blank);
+}
+/* Partimos los ingredientes en "lo que lleva" y "lo que puede llevar (trazas)" */
+const TRACE_RX = /(puede(?:n)? contener|contiene trazas|trazas|elaborado en (?:una )?(?:fabrica|planta|instalaciones?|linea)|(?:en una|en la misma) (?:fabrica|planta|linea)|may contain|traces)/;
+function splitTraces(t){
+  const m=t.match(TRACE_RX); if(!m) return [t,'',-1];
+  const start=m.index, rest=t.slice(start), end=rest.search(/\.(\s|$)/);
+  const tr = end<0 ? rest : rest.slice(0,end+1);
+  return [t.slice(0,start)+' '.repeat(tr.length)+t.slice(start+tr.length), tr, start];
+}
+function findWords(text, k){
+  const rx = RX[k]; rx.lastIndex=0; const out=new Set(); let m;
+  while((m=rx.exec(text))) out.add(m[0].trim());
+  return [...out];
+}
+const extraRx = w => new RegExp('\\b'+norm(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?:s|es)?\\b','g');
+
+/* Devuelve {s:'ok'|'warn'|'bad'|'unknown', why:[...], all:[{k,t}], ...} */
+function analyze(p, u){
+  const tagC=tagKeys(p.at), tagT=tagKeys(p.tt);
+  const txt=cleanText(p.ingr), [main, trTxt, trAt]=splitTraces(txt);
+  /* La frase de trazas tal y como viene en la etiqueta (con sus tildes), para citarla */
+  const trQuote = (txt.length===p.ingr.length && trAt>=0 ? p.ingr.slice(trAt, trAt+trTxt.length) : trTxt).replace(/_/g,'').trim().replace(/\.$/,'');
+  const txtC={}, txtT={};
+  ALG.forEach(a=>{ const c=findWords(main,a.k), t=findWords(trTxt,a.k); if(c.length) txtC[a.k]=c; if(t.length) txtT[a.k]=t });
+  const contains=new Set([...tagC, ...Object.keys(txtC)]);
+  const traces=new Set([...tagT, ...Object.keys(txtT)].filter(k=>!contains.has(k)));
+  const hasData = !!p.ingr || p.at.length>0 || p.tt.length>0;
+  const why=[]; let s='ok';
+
+  /* Alérgenos del perfil que lleva */
+  u.allergens.filter(k=>contains.has(k)).forEach(k=>{
+    const w=txtC[k];
+    why.push({k, s:'bad', b:`Lleva ${ALG_BY[k].n.toLowerCase()}`, d: w ? `En los ingredientes: ${w.map(x=>`<q>${esc(x)}</q>`).join(', ')}.` : 'Aparece en la lista de alérgenos del producto.'});
+  });
+  /* Otras cosas que el usuario evita (kiwi, melocotón…) */
+  (u.extras||[]).forEach(x=>{
+    const rx=extraRx(x), inMain=rx.test(main); rx.lastIndex=0; const inTr=!inMain && rx.test(trTxt);
+    if(inMain) why.push({k:'otro', s:'bad', b:`Lleva ${esc(x)}`, d:'Lo has añadido a las cosas que evitas.'});
+    else if(inTr) why.push({k:'otro', s:u.traces?'warn':'bad', b:`Puede tener trazas de ${esc(x)}`, d:u.traces?'Dices que toleras las trazas: míralo con cuidado.':'Dices que no toleras ni las trazas.'});
+  });
+  /* Trazas */
+  const myTr=u.allergens.filter(k=>traces.has(k));
+  myTr.forEach(k=>{
+    why.push({k, s:u.traces?'warn':'bad', b:`Puede tener trazas de ${ALG_BY[k].n.toLowerCase()}`, d:(txtT[k]?`La etiqueta dice <q>${esc(trQuote)}</q>. `:'Aparece en la lista de trazas del producto. ')+(u.traces?'Dices que toleras las trazas.':'Dices que no toleras ni las trazas.')});
+  });
+  if(why.some(x=>x.s==='bad')) s='bad';
+  else if(why.length) s='warn';
+  else if(!hasData) s='unknown';
+  else if(!p.ingr || !['es','en'].includes(p.ilang)) s='unknown';   // solo hay etiquetas, o ingredientes en un idioma que no sabemos leer
+
+  const all=[...[...contains].map(k=>({k,t:0})), ...[...traces].map(k=>({k,t:1}))];
+  return {s, why, all, txtC, txtT, hasData};
+}
+const VERD = {
+  ok:     {h:'Puedes comerlo', i:CHECK, l:'Apto para ti'},
+  warn:   {h:'Con cuidado',    i:BANG,  l:'Solo trazas'},
+  bad:    {h:'No lo comas',    i:CROSS, l:'No apto'},
+  unknown:{h:'No lo sabemos',  i:'?',   l:'Faltan datos'},
+};
+
+/* ==========================================================================
+   Rutas: #  inicio · #p=CODIGO  resultado · #perfil
+   ========================================================================== */
+function go(h){ if(location.hash.slice(1)===h) route(); else location.hash=h }
+addEventListener('hashchange', route);
+function route(){
+  stopCam(); closeSheet();
+  if(!P || !P.ok_at){ step=step||0; return onboarding() }
+  const h=location.hash.slice(1);
+  const m=h.match(/^p=(\d{6,14})$/);
+  if(m) return openProduct(m[1]);
+  if(h==='perfil') return profile();
+  home();
+}
+
+/* ==========================================================================
+   Bienvenida y perfil en 3 pasos
+   ========================================================================== */
+const saveDraft = () => L.set('borrador', draft);
+function onboarding(dir='in'){
+  theme('dark'); window.scrollTo(0,0);
+  if(step===0){
+    const fl = ALG.map((a,i)=>`<span style="left:${(i*37)%92+2}%;top:${(i*53)%70+4}%;animation-delay:${-i*0.6}s">${icon(a.k)}</span>`).join('');
+    root.innerHTML = `<div class="dark"><div class="floaters">${fl}</div><div class="bar">${brandHtml()}</div>
+      <div class="welcome">
+        <h1>¿Lo puedo<br><em>comer</em>?</h1>
+        <p>Escanea el código de barras de cualquier producto del súper —Mercadona, Carrefour, Lidl, Dia…— y te decimos al momento si es apto para tus alergias, y por qué. Trazas incluidas.</p>
+        <button class="btn lime block" onclick="step=1;onboarding()">Empezar · 20 segundos</button>
+        <p class="small" style="margin:14px 0 0;font-size:13.5px;color:rgba(245,241,232,.55)">Sin cuentas ni contraseñas. Tus alergias se quedan en este móvil.</p>
+      </div></div>`;
+    stagger(root.querySelector('.welcome'));
+    return;
+  }
+  const total=3;
+  const S = {
+    1:{t:`¿Qué <em>no puedes</em> comer?`, s:'Marca todos los que te afecten. Son los 14 alérgenos que los fabricantes deben destacar en la etiqueta.', body:`<div class="atiles" id="tiles">${ALG.map(a=>tileA(a,draft.allergens)).join('')}</div>`},
+    2:{t:`¿Y las <em>trazas</em>?`, s:'Muchos productos avisan de que “pueden contener” algo porque se fabrican donde se usa.', body:choices(draft.traces)},
+    3:{t:`¿Algo <em>más</em>?`, s:'Opcional. Si evitas algo que no está entre los 14 (kiwi, melocotón, maíz…), lo buscaremos en los ingredientes.', body:extrasHtml(draft.extras)+`<label class="consent" id="csl"><input type="checkbox" id="cs" ${draft.ok?'checked':''}><span>Entiendo que es una ayuda: los datos de los productos los aporta una comunidad abierta y pueden estar incompletos o desfasados. <b>Leeré siempre la etiqueta</b> antes de comer.</span></label>`},
+  }[step];
+  root.innerHTML = `<div class="dark"><div class="bar">${brandHtml()}</div>
+    <div class="steps"><div class="progress">${Array.from({length:total},(_,i)=>`<i class="${i<step?'on':''}"></i>`).join('')}</div>
+      <div class="${dir==='in'?'slide-in':'slide-back'}"><div class="step-n">Paso ${step} de ${total}</div><h2>${S.t}</h2><p class="sub">${S.s}</p>${S.body}</div></div>
+    <div class="foot"><div class="in">
+      <button class="btn ghost" style="color:var(--mint)" onclick="step--;onboarding('back')">← Atrás</button><div class="sp"></div>
+      <button class="btn lime" id="next">${step===total?'Listo, a escanear':'Seguir →'}</button>
+    </div></div></div>`;
+  const next=document.getElementById('next');
+  if(step===1){
+    const upd=()=>{ next.disabled=!draft.allergens.length && !(draft.extras||[]).length; next.textContent = draft.allergens.length ? `Seguir con ${draft.allergens.length} →` : 'Marca al menos uno' }; upd();
+    bindTiles(k=>{ draft.allergens = draft.allergens.includes(k) ? draft.allergens.filter(x=>x!==k) : [...draft.allergens,k]; saveDraft(); upd() });
+  }
+  if(step===2) bindChoices(v=>{ draft.traces=v; saveDraft() });
+  if(step===3){
+    bindExtras(draft, saveDraft);
+    const cs=document.getElementById('cs'); cs.onchange=()=>{ draft.ok=cs.checked; saveDraft() };
+  }
+  next.onclick=()=>{
+    if(step<total){ step++; return onboarding() }
+    if(!document.getElementById('cs').checked){ const l=document.getElementById('csl'); l.classList.remove('shake'); void l.offsetWidth; l.classList.add('shake'); return toast('Marca la casilla para seguir') }
+    P={allergens:draft.allergens, traces:draft.traces, extras:draft.extras||[], ok_at:new Date().toISOString()}; saveP(); L.del('borrador');
+    go('');
+  };
+}
+function tileA(a, sel){ const on=sel.includes(a.k); return `<button class="at ${on?'sel':''}" data-k="${a.k}" aria-pressed="${on}"><span class="ck">${on?SMALLCK:''}</span>${icon(a.k)}${a.n}</button>` }
+function bindTiles(on){
+  document.getElementById('tiles').onclick=e=>{
+    const b=e.target.closest('.at'); if(!b) return;
+    if(on(b.dataset.k)===false) return;
+    const sel=b.classList.toggle('sel'); b.setAttribute('aria-pressed',sel);
+    b.querySelector('.ck').innerHTML = sel?SMALLCK:'';
+    if(navigator.vibrate) navigator.vibrate(8);
+  };
+}
+function choices(tr){
+  return `<div id="choices">
+    <button class="choice ${!tr?'sel':''}" data-v="0"><b>Evito también las trazas</b><span>Si pone “puede contener” algo tuyo, márcalo como no apto. Es lo más prudente si tu alergia es grave.</span></button>
+    <button class="choice ${tr?'sel':''}" data-v="1"><b>Tolero las trazas</b><span>Me valen los productos que solo “pueden contener trazas”. Te los marcaremos en naranja.</span></button>
+  </div>`;
+}
+function bindChoices(on){
+  document.getElementById('choices').onclick=e=>{ const b=e.target.closest('.choice'); if(!b) return;
+    document.querySelectorAll('.choice').forEach(c=>c.classList.toggle('sel',c===b)); on(b.dataset.v==='1') };
+}
+const SUGG=['Kiwi','Melocotón','Plátano','Maíz','Garbanzo','Lenteja','Guisante','Tomate','Fresa','Piña','Coco','Cacao'];
+function extrasHtml(list){
+  return `<div class="extras" id="xl">${(list||[]).map(x=>`<span class="xchip">${esc(x)}<button data-x="${esc(x)}" aria-label="Quitar ${esc(x)}">${'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'}</button></span>`).join('')}</div>
+    <form class="xadd" id="xf"><input id="xi" placeholder="Escribe un alimento" autocomplete="off" enterkeyhint="done"><button class="btn lime sm" type="submit">Añadir</button></form>
+    <div class="sugg" id="xs">${SUGG.filter(s=>!(list||[]).some(x=>norm(x)===norm(s))).slice(0,8).map(s=>`<button type="button" data-s="${esc(s)}">+ ${esc(s)}</button>`).join('')}</div>`;
+}
+function bindExtras(obj, save){
+  const add=v=>{ v=String(v||'').trim().replace(/\s+/g,' '); if(v.length<2) return; obj.extras=obj.extras||[]; if(obj.extras.some(x=>norm(x)===norm(v))) return toast('Ya está en la lista');
+    obj.extras=[...obj.extras, v[0].toUpperCase()+v.slice(1)]; save(); refresh() };
+  const refresh=()=>{ const w=document.createElement('div'); w.innerHTML=extrasHtml(obj.extras); ['xl','xs'].forEach(id=>document.getElementById(id).replaceWith(w.querySelector('#'+id))); bindExtras(obj, save) };
+  document.getElementById('xf').onsubmit=e=>{ e.preventDefault(); const i=document.getElementById('xi'); add(i.value); i.value=''; i.focus() };
+  document.getElementById('xs').onclick=e=>{ const b=e.target.closest('[data-s]'); if(b) add(b.dataset.s) };
+  document.getElementById('xl').onclick=e=>{ const b=e.target.closest('[data-x]'); if(!b) return; obj.extras=obj.extras.filter(x=>x!==b.dataset.x); save(); refresh() };
+}
+
+/* ==========================================================================
+   Inicio
+   ========================================================================== */
+function mineHtml(dark){
+  const items=[...P.allergens.map(k=>`<span class="pill">${icon(k)}${esc(ALG_BY[k].n)}</span>`), ...(P.extras||[]).map(x=>`<span class="pill">${icon('otro')}${esc(x)}</span>`)];
+  return `${dark?'Según tu perfil:':'Buscamos:'} ${items.join('')} <span>${P.traces?'· toleras trazas':'· sin trazas'}</span> <button onclick="go('perfil')">cambiar</button>`;
+}
+function home(){
+  theme('light'); window.scrollTo(0,0);
+  const hist=L.get('historial',[]);
+  const h=new Date().getHours(), saludo = h<6?'Buenas noches':h<13?'Buenos días':h<21?'Buenas tardes':'Buenas noches';
+  const bars=[3,1,2,1,3,2,1,1,3,1,2,3,1,2].map(w=>`<i style="width:${w*2}px"></i>`).join('');
+  root.innerHTML = `<div class="light">
+    <div class="bar">${brandHtml()}<div class="sp"></div><button class="av" onclick="go('perfil')" aria-label="Mis alergias">${USER}</button></div>
+    <div class="home" id="hm">
+      <h1 class="hi">${saludo}.<br><em>¿Qué compramos?</em></h1>
+      <button class="bigscan" onclick="scan()"><div class="bc">${bars}</div><b>Escanear un producto</b><span>Apunta la cámara al código de barras del envase.</span><span class="go">${SCANI.replace('<svg','<svg width="18" height="18"')}Abrir la cámara</span></button>
+      <button class="typecode" onclick="typeCode()">${KEYS}<span>¿No lee el código? <u>Escribe los números</u></span></button>
+      <div class="mine">${mineHtml()}</div>
+      <div class="sec">Escaneados${hist.length?`<button onclick="clearHist()">Borrar</button>`:''}</div>
+      ${hist.length?`<div class="hist">${hist.map(histRow).join('')}</div>`:`<div class="empty-h">Aquí verás los productos que escanees, con su resultado.</div>`}
+    </div></div>`;
+  stagger(document.getElementById('hm'));
+}
+function histRow(p){
+  const r=analyze(p,P), v=VERD[r.s];
+  return `<a href="#p=${esc(p.code)}"><span class="thumb" style="${p.img?`background-image:url('${esc(p.img)}')`:''}">${p.img?'':BOX}<span class="dot ${r.s}">${r.s==='unknown'?'<b style="font-size:11px">?</b>':v.i}</span></span><span class="t"><b>${esc(p.name||'Producto '+p.code)}</b><span class="${r.s}">${v.l}${r.why[0]?` · ${r.why[0].b.replace(/<[^>]+>/g,'').toLowerCase()}`:''}</span></span></a>`;
+}
+function clearHist(){ if(!confirm('¿Borrar la lista de productos escaneados?')) return; L.del('historial'); home() }
+function remember(p){ L.set('historial', [p, ...L.get('historial',[]).filter(x=>x.code!==p.code)].slice(0,40)) }
+
+/* ==========================================================================
+   Cámara y lector de códigos
+   Usa el lector nativo del navegador (Chrome/Android) y, si no hay (iPhone),
+   el lector ZXing, que se descarga solo la primera vez que hace falta.
+   ========================================================================== */
+let cam=null;
+function stopCam(){
+  if(!cam) return; cam.stop=true;
+  if(cam.stream) cam.stream.getTracks().forEach(t=>t.stop());
+  cam.el && cam.el.remove(); cam=null;
+}
+let zxingP=null;
+function loadZXing(){
+  return zxingP ||= new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js'; s.onload=()=>ok(window.ZXing); s.onerror=()=>{ zxingP=null; ko(new Error('No se ha podido cargar el lector de códigos. Revisa la conexión.')) }; document.head.appendChild(s) });
+}
+async function makeDetector(){
+  if('BarcodeDetector' in window){
+    try{
+      const f=await BarcodeDetector.getSupportedFormats();
+      const want=['ean_13','ean_8','upc_a','upc_e'].filter(x=>f.includes(x));
+      if(want.length){ const d=new BarcodeDetector({formats:want}); return async src=>{ const r=await d.detect(src); return r.length ? r[0].rawValue : null } }
+    }catch{}
+  }
+  const Z=await loadZXing();
+  const hints=new Map(); hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E]); hints.set(Z.DecodeHintType.TRY_HARDER,true);
+  const reader=new Z.MultiFormatReader(); reader.setHints(hints);
+  const cv=document.createElement('canvas'), cx=cv.getContext('2d',{willReadFrequently:true});
+  return async v=>{
+    /* Solo la franja central (donde está el recuadro), a tamaño moderado: más rápido y fiable */
+    const vw=v.videoWidth, vh=v.videoHeight; if(!vw) return null;
+    const sw=vw*0.9, sh=vh*0.42, sx=(vw-sw)/2, sy=vh*0.44-sh/2+vh*0.0, sc=Math.min(1, 900/sw);
+    cv.width=Math.round(sw*sc); cv.height=Math.round(sh*sc);
+    cx.drawImage(v, sx, Math.max(0,sy), sw, sh, 0, 0, cv.width, cv.height);
+    try{ const bm=new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv))); return reader.decodeWithState(bm).getText() }
+    catch{ return null }
+  };
+}
+async function scan(){
+  stopCam();
+  const el=document.createElement('div'); el.className='cam';
+  el.innerHTML=`<video playsinline muted autoplay></video>
+    <div class="frame" id="fr"><i></i><i></i><i></i><i></i><div class="laser"></div></div>
+    <div class="hint" id="hint">Apunta al código de barras<small>Ponlo dentro del recuadro, en horizontal</small></div>
+    <div class="top"><button class="round" id="cx" aria-label="Cerrar">${CLOSE}</button><div class="sp"></div><button class="round" id="torch" aria-label="Linterna" hidden>${BOLT}</button></div>
+    <div class="bottom"><button class="btn sm" id="ty">${KEYS}Escribir el código</button></div>`;
+  document.body.appendChild(el); theme('dark');
+  cam={el, stop:false};
+  const me=cam;
+  el.querySelector('#cx').onclick=()=>{ stopCam(); theme('light') };
+  el.querySelector('#ty').onclick=()=>{ stopCam(); theme('light'); typeCode() };
+  const fail=(t,p)=>{ if(me.stop) return; el.insertAdjacentHTML('beforeend',`<div class="msg"><h3>${t}</h3><p>${p}</p><button class="btn lime" id="ty2">${KEYS}Escribir el código</button><button class="btn ghost" style="color:var(--mint);margin-top:6px" id="cx2">Volver</button></div>`);
+    el.querySelector('#ty2').onclick=()=>{ stopCam(); theme('light'); typeCode() }; el.querySelector('#cx2').onclick=()=>{ stopCam(); theme('light') } };
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return fail('Sin cámara', location.protocol!=='https:' && location.hostname!=='localhost' ? 'La cámara solo funciona si la página se abre con https://. Mientras tanto, puedes escribir los números del código.' : 'Este navegador no deja usar la cámara. Puedes escribir los números que hay debajo de las barras.');
+  let detect;
+  try{
+    const [stream, d] = await Promise.all([
+      navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080}}}),
+      makeDetector(),
+    ]);
+    if(me.stop){ stream.getTracks().forEach(t=>t.stop()); return }
+    me.stream=stream; detect=d;
+  }catch(e){
+    if(e && (e.name==='NotAllowedError' || e.name==='SecurityError')) return fail('Necesitamos la <em>cámara</em>', 'Has bloqueado el permiso de la cámara. Actívalo en los ajustes del navegador para esta página (el candado junto a la dirección) o escribe los números del código.');
+    if(e && (e.name==='NotFoundError' || e.name==='OverconstrainedError')) return fail('No hay cámara', 'No encontramos ninguna cámara en este dispositivo. Puedes escribir los números del código.');
+    return fail('No se ha podido abrir', esc(e && e.message || 'Error desconocido'));
+  }
+  const v=el.querySelector('video'); v.srcObject=me.stream;
+  try{ await v.play() }catch{}
+  /* Linterna, si el móvil la tiene */
+  const track=me.stream.getVideoTracks()[0];
+  try{
+    const caps=track.getCapabilities ? track.getCapabilities() : {};
+    if(caps.torch){ const b=el.querySelector('#torch'); b.hidden=false; let on=false; b.onclick=async()=>{ on=!on; try{ await track.applyConstraints({advanced:[{torch:on}]}); b.classList.toggle('on',on) }catch{ on=!on } } }
+    if(caps.focusMode && caps.focusMode.includes('continuous')) track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});
+  }catch{}
+  /* Bucle de lectura: el código tiene que leerse igual dos veces seguidas y tener el dígito de control bien */
+  let last=null, t0=Date.now(), hinted=false;
+  const loop=async()=>{
+    if(me.stop) return;
+    if(v.readyState>=2){
+      let c=null; try{ c=await detect(v) }catch{}
+      if(me.stop) return;
+      if(c && validCode(c)){
+        if(c===last) return found(c);
+        last=c;
+      }
+      if(!hinted && Date.now()-t0>9000){ hinted=true; const h=el.querySelector('#hint'); h.innerHTML='¿Le cuesta?<small>Acércalo o aléjalo un poco, con buena luz y sin reflejos. O escribe los números de debajo.</small>' }
+    }
+    setTimeout(loop, 90);
+  };
+  const found=c=>{
+    el.querySelector('#fr').classList.add('hit');
+    if(navigator.vibrate) navigator.vibrate(40);
+    setTimeout(()=>{ stopCam(); go('p='+c) }, 180);
+  };
+  loop();
+}
+
+/* Escribir el código a mano */
+function closeSheet(){ const s=document.getElementById('sheet'); if(s) s.remove() }
+function typeCode(){
+  closeSheet();
+  const bg=document.createElement('div'); bg.className='sheet-bg'; bg.id='sheet';
+  bg.innerHTML=`<form class="sheet" id="sf" novalidate><h3>Escribe el código</h3><p>Son los números que hay debajo de las barras (normalmente 13).</p>
+    <input class="codein" id="ci" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="8480000…" maxlength="14">
+    <div class="row"><button type="button" class="btn line" id="sc">Cancelar</button><button class="btn forest" id="sg" disabled>Buscar</button></div></form>`;
+  document.body.appendChild(bg);
+  const i=bg.querySelector('#ci'), g=bg.querySelector('#sg');
+  setTimeout(()=>i.focus(),250);
+  i.oninput=()=>{ i.value=i.value.replace(/\D/g,''); g.disabled=i.value.length<8 };
+  bg.onclick=e=>{ if(e.target===bg) closeSheet() };
+  bg.querySelector('#sc').onclick=closeSheet;
+  bg.querySelector('#sf').onsubmit=e=>{ e.preventDefault(); const c=i.value; if(c.length<8) return;
+    if(!validCode(c) && !confirm('Este número no parece un código de barras válido (el último dígito no cuadra). ¿Buscarlo igualmente?')) return;
+    closeSheet(); go('p='+c) };
+}
+
+/* ==========================================================================
+   Producto
+   ========================================================================== */
+function looking(code){
+  theme('dark'); window.scrollTo(0,0);
+  root.innerHTML=`<div class="dark"><div class="look">
+    <div class="pack"><div class="beam"></div><i class="t"></i>${[0,1,2,3,4].map(i=>`<i style="width:${60+((i*29)%35)}%"></i>`).join('')}<div class="bcs"></div></div>
+    <h3>Leyendo la etiqueta</h3><p>${esc(code)}</p>
+    <div class="ticks">${P.allergens.map((k,i)=>`<span style="animation-delay:${300+i*120}ms">${icon(k)}</span>`).join('')}</div>
+  </div></div>`;
+}
+let openSeq=0;
+async function openProduct(code){
+  const seq=++openSeq;
+  const cached=L.get('historial',[]).find(x=>x.code===code);
+  looking(code);
+  const minWait = reduceMotion() ? 0 : 900;
+  const t0=Date.now();
+  let p=null, err=null;
+  try{ p=await fetchProduct(code) }catch(e){ err=e }
+  await new Promise(r=>setTimeout(r, Math.max(0, minWait-(Date.now()-t0))));
+  if(seq!==openSeq) return;
+  if(!p && err && cached){ toast('Sin conexión: te enseñamos lo que guardamos la última vez'); p=cached }
+  if(!p && err) return notFound(code, true, err);
+  if(!p) return notFound(code);
+  remember(p);
+  result(p);
+}
+function result(p){
+  theme('light'); window.scrollTo(0,0);
+  const r=analyze(p,P), v=VERD[r.s];
+  const sub = {
+    ok: `No hemos encontrado nada de lo que evitas${P.traces?'':', ni siquiera en trazas'}.`,
+    warn: 'No lo lleva como ingrediente, pero puede tener trazas.',
+    bad: r.why.length>1 ? `Hay ${r.why.filter(x=>x.s==='bad').length===1?'un motivo':r.why.filter(x=>x.s==='bad').length+' motivos'} para no comerlo.` : 'Hay un motivo para no comerlo.',
+    unknown: !r.hasData ? 'Este producto no tiene ingredientes ni alérgenos registrados.' : !p.ingr ? 'Solo tenemos la lista de alérgenos, no los ingredientes completos.' : 'Los ingredientes están en un idioma que no sabemos leer bien.',
+  }[r.s];
+  const why = r.why.length ? r.why : r.s==='ok' ? [{k:null, b:'Ingredientes revisados', d:`Hemos buscado ${names(P.allergens)}${(P.extras||[]).length?' y '+listY(P.extras.map(x=>esc(x.toLowerCase()))):''} en los ingredientes y en la lista de alérgenos${r.all.length?'. Lleva otros alérgenos que a ti no te afectan':''}.`}]
+    : [{k:null, b:'Lee la etiqueta del envase', d:'Mira la lista de ingredientes: los alérgenos van destacados en negrita. Si tienes dudas, no lo comas.'}];
+  const whyIco = x => x.k ? icon(x.k) : r.s==='ok' ? `<span class="ico" style="display:grid;place-items:center">${CHECK}</span>` : icon('otro');
+  root.innerHTML = `
+    <header class="rhead ${r.s}"><div class="bar" style="color:var(--cream)">${brandHtml()}<div class="sp"></div><button class="av" style="background:rgba(255,255,255,.12)" onclick="go('perfil')" aria-label="Mis alergias">${USER}</button></div>
+      <div class="in">
+        <div class="prod"><div class="pimg" style="${p.img?`background-image:url('${esc(p.img)}')`:''}">${p.img?'':BOX}</div>
+          <div><h1 class="pname">${esc(p.name||'Producto sin nombre')}</h1><div class="pbrand">${esc([p.brand,p.qty].filter(Boolean).join(' · ')||'Marca desconocida')}</div></div></div>
+        <div class="verd"><div class="badge">${v.i}</div><div><h2>${v.h}</h2><p>${sub}</p></div></div>
+        <ul class="why">${why.map((x,i)=>`<li style="--i:${i}">${whyIco(x)}<div><b>${x.b}</b><span>${x.d}</span></div></li>`).join('')}</ul>
+        <div class="forwho">${mineHtml(true)}</div>
+      </div>
+    </header>
+    <div class="body">
+      ${r.all.length?`<h4>Alérgenos del producto</h4><div class="agl">${r.all.map(({k,t})=>{ const m=P.allergens.includes(k); return `<span class="ag ${m?(t?'t':'c'):(t?'tn':'')}">${icon(k)}${esc(ALG_BY[k].n)}${t?' · trazas':''}</span>` }).join('')}</div>`:''}
+      <h4>Ingredientes</h4>
+      ${p.ingr?`<div class="ingr">${p.ilang!=='es'?`<span class="lang">${p.ilang==='en'?'En inglés':'Idioma: '+esc(p.ilang)}</span><br>`:''}${highlight(p.ingr, r)}</div>`:`<div class="ingr">No hay lista de ingredientes para este producto. Mírala en el envase.</div>`}
+      <div class="disc"><span>ⓘ</span><span>Datos de <a href="https://es.openfoodfacts.org/producto/${esc(p.code)}" target="_blank" rel="noopener">Open Food Facts</a>, una base de datos abierta que rellenan los propios consumidores. Pueden estar incompletos o ser de una receta antigua: <b>comprueba siempre la etiqueta del envase</b>. Si ves un error, puedes corregirlo allí.</span></div>
+      <div class="meta"><span>Código ${esc(p.code)}</span>${p.mod?`<span>Datos actualizados el ${esc(new Date(p.mod*1000).toLocaleDateString('es-ES'))}</span>`:''}</div>
+    </div>
+    <div style="height:110px"></div>
+    <button class="btn forest fab" onclick="scan()">${SCANI}<span>Escanear otro</span></button>`;
+  if(!reduceMotion() && navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(r.s==='ok'?[10,40,10]:r.s==='bad'?[60]:[25]);
+}
+/* Marca en el texto de ingredientes las palabras encontradas */
+function highlight(text, r){
+  const n=cleanText(text);
+  if(n.length!==text.length) return esc(text.replace(/_/g,''));   // texto raro: se enseña tal cual
+  const [, tr, trStart] = splitTraces(n);
+  const marks=[];  // [inicio, fin, clase]
+  const add=(rx, cls)=>{ rx.lastIndex=0; let m; while((m=rx.exec(n))){ const inTr = trStart>=0 && m.index>=trStart && m.index<trStart+tr.length; marks.push([m.index, m.index+m[0].length, cls(inTr)]) } };
+  ALG.forEach(a=>{ const mine=P.allergens.includes(a.k); add(new RegExp(RX[a.k].source,'g'), t=> mine ? (t?'t':'c') : 'o') });
+  (P.extras||[]).forEach(x=>add(extraRx(x), t=>t?'t':'c'));
+  marks.sort((a,b)=>a[0]-b[0] || b[1]-a[1]);
+  const clean = x => esc(x.replace(/_/g,''));
+  let out='', pos=0;
+  marks.forEach(([s,e,c])=>{ if(s<pos) return; out+=clean(text.slice(pos,s)) + `<mark class="${c==='c'?'':c}">${clean(text.slice(s,e))}</mark>`; pos=e });
+  return out + clean(text.slice(pos));
+}
+function notFound(code, offline, err){
+  theme('light'); window.scrollTo(0,0);
+  root.innerHTML=`<div class="light"><div class="bar">${brandHtml()}</div>
+    <div class="nf" id="nf">
+      <h1 class="hi">${offline?'Sin <em>conexión</em>.':'No lo <em>conocemos</em>.'}</h1>
+      <div class="codebox">${esc(code)}</div>
+      <p style="margin:0 0 18px;color:var(--ink-2)">${offline?`No hemos podido consultar el producto (${esc(err && err.message || 'error de red')}). Inténtalo de nuevo cuando tengas cobertura.`:'Este código no está en la base de datos de productos. Puede que sea un producto nuevo o poco conocido. <b>Lee la etiqueta</b>: los alérgenos van destacados en la lista de ingredientes.'}</p>
+      ${offline?`<button class="btn forest block" onclick="openProduct('${esc(code)}')">Reintentar</button>`:`<button class="btn forest block" onclick="scan()">${SCANI}Escanear otro</button>
+      <button class="btn line block" style="margin-top:10px" onclick="typeCode()">Revisar los números</button>
+      <div class="disc"><span>ⓘ</span><span>¿Quieres ayudar a otros alérgicos? Puedes añadir este producto a <a href="https://es.openfoodfacts.org/cgi/product.pl?type=add&code=${esc(code)}" target="_blank" rel="noopener">Open Food Facts</a> con una foto de la etiqueta.</span></div>`}
+      <button class="btn ghost block" style="margin-top:10px" onclick="go('')">Volver al inicio</button>
+    </div></div>`;
+  stagger(document.getElementById('nf'));
+}
+
+/* ==========================================================================
+   Perfil
+   ========================================================================== */
+function profile(){
+  theme('light'); window.scrollTo(0,0);
+  root.innerHTML = `<div class="light">
+    <div class="bar">${brandHtml()}<div class="sp"></div><span class="saved" id="saved">Guardado ✓</span></div>
+    <div class="profile" id="pf">
+      <h1>Mis alergias</h1>
+      <p class="small muted" style="margin:0 0 4px">Se guardan solo en este móvil. Los cambios se aplican también a lo que ya has escaneado.</p>
+      <div class="sec">Alérgenos</div>
+      <div class="atiles" id="tiles">${ALG.map(a=>tileA(a,P.allergens)).join('')}</div>
+      <div class="sec">Trazas</div>
+      ${choices(P.traces)}
+      <div class="sec">Otras cosas que evitas</div>
+      ${extrasHtml(P.extras)}
+      <div class="sec">Tus datos</div>
+      <p class="small muted" style="margin:0">No hay cuenta ni servidor propio: tus alergias y tu historial están solo en este navegador. Para buscar un producto solo se envía su código de barras a Open Food Facts.</p>
+      <button class="btn ghost" style="color:var(--bad);margin-top:8px;padding-left:0" onclick="wipe()">Borrar mis alergias y el historial</button>
+    </div>
+    <div class="foot"><div class="in"><button class="btn forest block" onclick="go('')">Listo</button></div></div>
+  </div>`;
+  stagger(document.getElementById('pf'));
+  const saved=()=>{ saveP(); const s=document.getElementById('saved'); if(s){ s.classList.add('on'); clearTimeout(s._t); s._t=setTimeout(()=>s.classList.remove('on'),1400) } };
+  bindTiles(k=>{
+    if(P.allergens.length===1 && P.allergens[0]===k && !(P.extras||[]).length){ toast('Deja al menos un alérgeno marcado'); return false }
+    P.allergens = P.allergens.includes(k) ? P.allergens.filter(z=>z!==k) : [...P.allergens,k]; saved();
+  });
+  bindChoices(v=>{ P.traces=v; saved() });
+  bindExtras(P, saved);
+}
+function wipe(){
+  if(!confirm('Se borrarán tus alergias y la lista de productos escaneados de este móvil. ¿Seguir?')) return;
+  ['perfil','historial','borrador'].forEach(L.del); P=null; draft={allergens:[],traces:false,extras:[]}; step=0;
+  history.replaceState(null,'',location.pathname); route(); toast('Datos borrados');
+}
+
+route();
+</script>
+</body>
+</html>
