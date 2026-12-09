@@ -232,7 +232,6 @@ label.typecode{cursor:pointer}
 .disc b{color:var(--ink-2)}
 .disc a{color:inherit;font-weight:600}
 .meta{margin-top:10px;font-size:12.5px;color:var(--ink-3);display:flex;gap:6px 14px;flex-wrap:wrap}
-.fab{position:fixed;left:20px;right:20px;max-width:520px;margin:0 auto;bottom:calc(14px + env(safe-area-inset-bottom));z-index:12;box-shadow:0 6px 18px -8px rgba(0,0,0,.4)}
 .nf{padding:4px 20px 0}
 /* ---------- leer la foto de la etiqueta ---------- */
 .ocrbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px}
@@ -254,6 +253,119 @@ label.typecode{cursor:pointer}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14.5px;z-index:70;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 40px);text-align:center}
 .toast.on{opacity:1}
 .spinner{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--brand);animation:spin .8s linear infinite;display:inline-block}
+/* ==========================================================================
+   Navegación tipo app: barra inferior, títulos grandes y transiciones
+   ========================================================================== */
+:root{--ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.3,1.35,.5,1)}
+.page{padding:0 20px calc(96px + env(safe-area-inset-bottom));min-height:100vh;min-height:100dvh}
+.ptop{display:flex;align-items:flex-end;gap:10px;padding-top:calc(18px + env(safe-area-inset-top))}
+.ltitle{font-size:32px;font-weight:800;letter-spacing:-.025em;line-height:1.1;margin:6px 0 16px}
+.ptop .ltitle{flex:1}
+.ptop .saved{margin-bottom:22px;background:var(--ok-soft);padding:4px 10px;border-radius:20px}
+.press{transition:transform .25s var(--ease)}
+.press:active,.btn:active{transform:scale(.97)}
+.btn{transition:transform .25s var(--ease),background .15s}
+
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:6px 12px calc(4px + env(safe-area-inset-bottom));background:rgba(246,246,243,.85);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid rgba(0,0,0,.07);transition:transform .4s var(--ease)}
+.tabs.off{transform:translateY(110%)}
+.tabs .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);position:relative}
+.tabs .ind{position:absolute;top:2px;width:64px;height:32px;border-radius:16px;background:#dcebe3;left:calc(100% / 6 * (2 * var(--t, 0) + 1) - 32px);transition:left .5s var(--spring), opacity .2s}
+.tabs.none .ind{opacity:0}
+.tab{border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 4px;color:var(--ink-3);font-size:11.5px;font-weight:600;position:relative;z-index:1;-webkit-tap-highlight-color:transparent;transition:color .25s}
+.tab svg{width:24px;height:24px}
+.tab.on{color:var(--brand-2)}
+.tab.on svg{animation:tabPop .45s var(--spring)}
+.tab.on svg :first-child{fill:currentColor;fill-opacity:.18}
+@keyframes tabPop{0%{transform:scale(.8)}100%{transform:scale(1)}}
+
+/* barra de arriba en pantallas de detalle */
+.tbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;margin:0 -20px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:rgba(246,246,243,.88);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.tbar .back{display:inline-flex;align-items:center;gap:2px;border:none;background:none;color:var(--brand);font-weight:600;font-size:16px;padding:8px 6px}
+.tbar .back svg{width:22px;height:22px}
+.tbar .tt{flex:1;text-align:center;font-weight:700;font-size:16px;margin-right:70px;opacity:.9}
+
+/* inicio */
+.home .bar{padding-left:0;padding-right:0}
+.bigscan{border-radius:20px;padding:22px 20px;background:linear-gradient(135deg,#27705a 0%,#1f5a44 60%,#184a37 100%);box-shadow:0 14px 30px -16px rgba(31,90,68,.7);transition:transform .25s var(--ease),box-shadow .25s}
+.bigscan:active{transform:scale(.98);box-shadow:0 8px 18px -12px rgba(31,90,68,.7)}
+.bigscan .sico{animation:breathe 2.8s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.06)}}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.qa>*{display:flex;flex-direction:column;align-items:flex-start;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;font-weight:600;font-size:14.5px;color:var(--ink);text-align:left;line-height:1.25;cursor:pointer}
+.qa svg{width:22px;height:22px;color:var(--brand);padding:7px;box-sizing:content-box;background:#e6f0ea;border-radius:10px}
+.sec a,.sec button{margin-left:auto;background:none;border:none;font-size:14.5px;font-weight:600;color:var(--brand);text-decoration:none;padding:0}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:0 -20px;padding:2px 20px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar,.rec::-webkit-scrollbar,.seg::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 12px 6px 8px;font-size:14px;font-weight:600;color:var(--ink)}
+.chip .ico{width:18px;height:18px;color:var(--brand)}
+.chip.soft{color:var(--ink-2);font-weight:500;padding-left:12px}
+.rec{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:2px 20px 8px;scrollbar-width:none}
+.rcard{flex:none;width:140px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 8px 10px;text-decoration:none;color:var(--ink);animation:itemIn .45s var(--ease) both;animation-delay:calc(var(--i,0) * 50ms)}
+.rcard .im{height:100px;border-radius:11px;background:#f2f2ee center/contain no-repeat;display:grid;place-items:center;color:var(--ink-3);margin-bottom:8px}
+.rcard .im svg{width:28px;height:28px}
+.rcard b{font-size:14px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px;padding:0 2px}
+.vp{display:inline-flex;align-items:center;gap:4px;margin:7px 2px 0;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px}
+.vp.ok{background:var(--ok-soft);color:var(--ok)} .vp.warn,.vp.check{background:var(--warn-soft);color:var(--warn)} .vp.bad{background:var(--bad-soft);color:var(--bad)} .vp.unknown{background:var(--tint);color:var(--ink-2)}
+.empty{margin-top:4px;padding:26px 18px;text-align:center;background:var(--card);border:1px dashed var(--line-2);border-radius:16px;color:var(--ink-3);font-size:14.5px}
+.empty svg{width:34px;height:34px;color:var(--line-2);display:block;margin:0 auto 8px}
+
+/* historial */
+.seg{display:flex;gap:6px;overflow-x:auto;margin:0 -20px 4px;padding:0 20px 2px;scrollbar-width:none}
+.seg button{flex:none;border:1px solid var(--line-2);background:var(--card);border-radius:20px;padding:7px 14px;font-size:14px;font-weight:600;color:var(--ink-2);transition:background .25s,color .25s,border-color .25s,transform .25s var(--ease)}
+.seg button i{font-style:normal;opacity:.6;margin-left:4px;font-weight:500}
+.seg button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.grp{font-size:13.5px;font-weight:700;color:var(--ink-3);margin:20px 0 0}
+.hist a{animation:itemIn .4s var(--ease) both;animation-delay:calc(min(var(--i,0), 12) * 30ms);transition:background .2s}
+.hist a:active{background:rgba(0,0,0,.03)}
+.hist a::after{content:"›";color:var(--ink-3);font-size:22px;line-height:1;margin-left:4px}
+@keyframes itemIn{from{opacity:0;transform:translateY(10px)}}
+
+/* perfil */
+.phead{display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 0 0}
+.avatar{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#3a8a6b,#1f5a44);color:#fff;font-size:36px;font-weight:700;display:grid;place-items:center;box-shadow:0 10px 24px -12px rgba(31,90,68,.8);animation:avIn .6s var(--spring) both}
+.avatar svg{width:40px;height:40px}
+@keyframes avIn{from{transform:scale(.6);opacity:0}}
+.nmin{border:none;background:none;text-align:center;font-size:22px;font-weight:700;margin-top:10px;width:100%;padding:4px;border-radius:8px;color:var(--ink)}
+.nmin:focus{outline:none;background:var(--card)}
+.nmin::placeholder{color:var(--ink-3);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0 0;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.stats>div{padding:12px 4px;text-align:center}
+.stats>div+div{border-left:1px solid var(--line)}
+.stats b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.stats span{font-size:12.5px;color:var(--ink-3);font-weight:600}
+.stats .ok b{color:var(--ok)} .stats .bad b{color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.sw{display:flex;align-items:center;gap:14px;cursor:pointer}
+.sw>span{flex:1}
+.sw b{display:block;font-weight:600}
+.sw small{display:block;color:var(--ink-3);font-size:13.5px;margin-top:2px;line-height:1.35}
+.tgl{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:16px;background:#dcdcd7;position:relative;transition:background .3s;flex:none;cursor:pointer;margin:0}
+.tgl::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.22);transition:transform .35s var(--spring)}
+.tgl:checked{background:var(--ok)}
+.tgl:checked::after{transform:translateX(20px)}
+.at{transition:background .25s,border-color .25s,color .25s,transform .25s var(--ease)}
+.at:active{transform:scale(.94)}
+.at.sel .ck{animation:tabPop .35s var(--spring)}
+.danger{color:var(--bad)!important}
+.foot-note{text-align:center;color:var(--ink-3);font-size:12.5px;margin:18px 0 0}
+
+/* resultado */
+.rhead .in{padding:0}
+.verd{animation:verdIn .5s var(--ease) both}
+.badge{animation:badgeIn .6s .12s var(--spring) both}
+@keyframes verdIn{from{opacity:0;transform:translateY(12px) scale(.98)}}
+@keyframes badgeIn{from{transform:scale(.3) rotate(-25deg);opacity:0}}
+.why li{animation:itemIn .45s var(--ease) both;animation-delay:calc(var(--i,0) * 70ms + 220ms)}
+.body{padding:6px 0 0}
+.nf{padding:0}
+.scanfab{position:fixed;right:18px;bottom:calc(80px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:var(--brand);color:#fff;border:none;display:grid;place-items:center;box-shadow:0 12px 26px -10px rgba(31,90,68,.75);z-index:25;animation:fabIn .55s .25s var(--spring) both;transition:transform .25s var(--ease)}
+.scanfab:active{transform:scale(.9)}
+.scanfab svg{width:26px;height:26px}
+@keyframes fabIn{from{opacity:0;transform:scale(.4)}}
+.look{min-height:60vh}
+.toast{bottom:calc(92px + env(safe-area-inset-bottom));transition:opacity .25s,transform .35s var(--spring);transform:translate(-50%,10px)}
+.toast.on{transform:translate(-50%,0)}
+
 @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation:none!important;transition:none!important} }
 </style>
 </head>
@@ -511,19 +623,56 @@ const VERD = {
 };
 
 /* ==========================================================================
-   Rutas: #  inicio · #p=CODIGO  resultado · #perfil
+   Rutas: #  inicio · #historial · #perfil · #p=CODIGO  producto
+   Barra inferior con tres pestañas y transiciones entre pantallas.
    ========================================================================== */
 function go(h){ if(location.hash.slice(1)===h) route(); else location.hash=h }
 addEventListener('hashchange', route);
+const HOME_I = svg('<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" stroke-width="1.9"/>');
+const CLOCK  = svg('<circle cx="12" cy="12" r="8.5" stroke-width="1.9"/><path d="M12 7.5V12l3 2" stroke-width="1.9"/>');
+const USER_T = svg('<circle cx="12" cy="8" r="3.8" stroke-width="1.9"/><path d="M4.8 20.2c.8-3.8 3.7-5.9 7.2-5.9s6.4 2.1 7.2 5.9z" stroke-width="1.9"/>');
+const BACK   = svg('<path d="M15 5l-7 7 7 7" stroke-width="2.2"/>');
+const TABS = [['', 'Inicio', HOME_I], ['historial', 'Historial', CLOCK], ['perfil', 'Perfil', USER_T]];
+document.body.insertAdjacentHTML('beforeend', `<nav class="tabs off" id="tabs"><div class="in"><span class="ind"></span>${TABS.map(([h,n,i],k)=>`<button class="tab" data-k="${k}" onclick="tabTap('${h}')">${i}<span>${n}</span></button>`).join('')}</div></nav>`);
+const tabsEl = document.getElementById('tabs');
+let curTab = 0, prevView = null, inApp = 0;
+function setTabs(k){
+  tabsEl.classList.toggle('off', k<0);
+  if(k<0) return;
+  curTab = k; tabsEl.style.setProperty('--t', k);
+  tabsEl.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on', +b.dataset.k===k));
+}
+function tabTap(h){
+  if(navigator.vibrate) navigator.vibrate(5);
+  if(location.hash.slice(1)===h){ window.scrollTo({top:0, behavior:'smooth'}); return }
+  go(h);
+}
+/* Entrada de cada pantalla: de lado según la pestaña, o "empujando" al abrir un producto */
+let pendingAnim = null;
+function enter(){
+  const el = root.querySelector('.page'); const a = pendingAnim; pendingAnim = null;
+  if(!el || !a || reduceMotion()) return;
+  const dx = a==='push' ? 48 : a==='pop' ? -48 : a==='right' ? 28 : a==='left' ? -28 : 0;
+  el.animate([{opacity:0, transform:`translate3d(${dx}px, ${dx?0:8}px, 0)`}, {opacity:1, transform:'none'}], {duration: a==='push'||a==='pop' ? 340 : 280, easing:'cubic-bezier(.2,.8,.2,1)'});
+}
+function back(){ if(inApp>1) history.back(); else go(TABS[curTab][0]) }
 function route(){
-  stopCam(); closeSheet();
-  if(!P || !P.ok_at){ step=step||0; return onboarding() }
+  stopCam(); closeSheet(); inApp++;
+  if(!P || !P.ok_at){ step=step||0; setTabs(-1); prevView=null; return onboarding() }
   const h=location.hash.slice(1);
   const m=h.match(/^p=(\d{6,14})$/);
-  if(m) return openProduct(m[1]);
-  if(h==='perfil') return profile();
+  const view = m ? 'p' : h==='historial' ? 1 : h==='perfil' ? 2 : 0;
+  pendingAnim = view==='p' ? (prevView==='p' ? 'fade' : 'push')
+    : prevView==='p' ? 'pop'
+    : prevView===null || prevView===view ? 'fade' : view>prevView ? 'right' : 'left';
+  prevView = view;
+  if(m){ setTabs(curTab); return openProduct(m[1]) }
+  setTabs(view);
+  if(view===1) return historyPage();
+  if(view===2) return profile();
   home();
 }
+const topBar = title => `<div class="tbar"><button class="back" onclick="back()">${BACK}Atrás</button><span class="tt">${title}</span></div>`;
 
 /* ==========================================================================
    Bienvenida y perfil en 3 pasos
@@ -620,22 +769,69 @@ function mineHtml(dark){
 function home(){
   theme('light'); window.scrollTo(0,0);
   const hist=L.get('historial',[]);
-  root.innerHTML = `<div class="light">
-    <div class="bar">${brandHtml()}<div class="sp"></div><button class="av" onclick="go('perfil')">${USER}Mis alergias</button></div>
-    <div class="home" id="hm">
+  const first=(P.name||'').trim().split(/\s+/)[0];
+  root.innerHTML = `<div class="page home">
+      <div class="bar">${brandHtml()}</div>
+      <h1 class="ltitle">${first?`Hola, ${esc(first)}`:'Hola'}</h1>
       <button class="bigscan" onclick="scan()"><span class="sico">${SCANI}</span><span><b>Escanear producto</b><span>Apunta al código de barras del envase</span></span></button>
-      <div class="alt"><button class="typecode" onclick="typeCode()">${KEYS}<span>Escribir el número</span></button>${photoCodeBtn('typecode','Leer el código de una foto')}</div>
-      <div class="mine">${mineHtml()}</div>
-      <div class="sec">Últimos productos${hist.length?`<button onclick="clearHist()">Borrar</button>`:''}</div>
-      ${hist.length?`<div class="hist">${hist.map(histRow).join('')}</div>`:`<div class="empty-h">Todavía no has escaneado nada.</div>`}
-    </div></div>`;
+      <div class="qa"><button class="press" onclick="typeCode()">${KEYS}<span>Escribir el número</span></button>${photoCodeBtn('press','Código desde una foto')}</div>
+      <div class="sec">Tus alergias<button onclick="go('perfil')">Editar</button></div>
+      <div class="chips">${P.allergens.map(k=>`<span class="chip">${icon(k)}${esc(ALG_BY[k].n)}</span>`).join('')}${(P.extras||[]).map(x=>`<span class="chip">${icon('otro')}${esc(x)}</span>`).join('')}<span class="chip soft">${P.traces?'Toleras trazas':'Sin trazas'}</span></div>
+      <div class="sec">Recientes${hist.length?`<button onclick="go('historial')">Ver todo</button>`:''}</div>
+      ${hist.length?`<div class="rec">${hist.slice(0,10).map(recCard).join('')}</div>`
+        :`<div class="empty">${BARCODE}Lo que escanees aparecerá aquí.</div>`}
+    </div>`;
+  enter();
 }
-function histRow(p){
+function recCard(p,i){
   const r=analyze(p,P), v=VERD[r.s];
-  return `<a href="#p=${esc(p.code)}"><span class="thumb" style="${p.img?`background-image:url('${esc(p.img)}')`:''}">${p.img?'':BOX}<span class="dot ${r.s}">${r.s==='unknown'?'<b style="font-size:11px">?</b>':v.i}</span></span><span class="t"><b>${esc(p.name||'Producto '+p.code)}</b><span class="${r.s}">${v.l}${r.why[0]?` · ${r.why[0].b.replace(/<[^>]+>/g,'').toLowerCase()}`:''}</span></span></a>`;
+  return `<a class="rcard press" style="--i:${i}" href="#p=${esc(p.code)}"><div class="im" style="${p.img?`background-image:url('${esc(p.img)}')`:''}">${p.img?'':BOX}</div><b>${esc(p.name||'Producto '+p.code)}</b><span class="vp ${r.s}">${v.l}</span></a>`;
 }
-function clearHist(){ if(!confirm('¿Borrar la lista de productos escaneados?')) return; L.del('historial'); home() }
-function remember(p){ L.set('historial', [p, ...L.get('historial',[]).filter(x=>x.code!==p.code)].slice(0,40)) }
+function histRow(p,i){
+  const r=analyze(p,P), v=VERD[r.s];
+  return `<a href="#p=${esc(p.code)}" style="--i:${i}"><span class="thumb" style="${p.img?`background-image:url('${esc(p.img)}')`:''}">${p.img?'':BOX}<span class="dot ${r.s}">${r.s==='unknown'?'<b style="font-size:11px">?</b>':v.i}</span></span><span class="t"><b>${esc(p.name||'Producto '+p.code)}</b><span class="${r.s}">${v.l}${r.why[0]?` · ${r.why[0].b.replace(/<[^>]+>/g,'').toLowerCase()}`:''}</span></span></a>`;
+}
+/* Historial con filtros y agrupado por día */
+const FILT = [['all','Todos'],['ok','Aptos'],['warn','Con cuidado'],['bad','No aptos'],['unknown','Sin datos']];
+const inFilt = (f,s) => f==='all' || s===f || (f==='warn' && s==='check');
+let histFilter='all';
+function dayLabel(t){
+  if(!t) return 'Antes';
+  const d=new Date(t), today=new Date(); today.setHours(0,0,0,0);
+  const diff=Math.round((today - new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+  if(diff<=0) return 'Hoy'; if(diff===1) return 'Ayer'; if(diff<7) return 'Esta semana';
+  return d.toLocaleDateString('es-ES',{day:'numeric', month:'long'});
+}
+function historyPage(){
+  theme('light'); window.scrollTo(0,0);
+  const hist=L.get('historial',[]).map(p=>({p, s:analyze(p,P).s}));
+  const count=f=>hist.filter(x=>inFilt(f,x.s)).length;
+  const filters=FILT.filter(([f])=>f==='all' || count(f));
+  if(!filters.some(([f])=>f===histFilter)) histFilter='all';
+  root.innerHTML = `<div class="page">
+      <div class="ptop"><h1 class="ltitle">Historial</h1></div>
+      ${hist.length?`<div class="seg" id="seg">${filters.map(([f,n])=>`<button data-f="${f}" class="${f===histFilter?'on':''}">${n}<i>${count(f)}</i></button>`).join('')}</div><div id="hl"></div>
+        <button class="btn ghost danger" style="margin-top:18px;padding-left:0" onclick="clearHist()">Borrar historial</button>`
+      :`<div class="empty">${CLOCK}Todavía no has escaneado nada.<br>Cuando lo hagas, lo tendrás aquí ordenado por días.</div>`}
+    </div>
+    <button class="scanfab" onclick="scan()" aria-label="Escanear">${SCANI}</button>`;
+  const draw=()=>{
+    const hl=document.getElementById('hl'); if(!hl) return;
+    let last=null, i=0, out='';
+    hist.filter(x=>inFilt(histFilter,x.s)).forEach(({p})=>{
+      const g=dayLabel(p.seen); if(g!==last){ if(last!==null) out+='</div>'; out+=`<div class="grp">${g}</div><div class="hist">`; last=g }
+      out+=histRow(p,i++);
+    });
+    hl.innerHTML = out + (last!==null?'</div>':'');
+  };
+  draw();
+  const seg=document.getElementById('seg');
+  if(seg) seg.onclick=e=>{ const b=e.target.closest('[data-f]'); if(!b || b.dataset.f===histFilter) return;
+    histFilter=b.dataset.f; seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); draw() };
+  enter();
+}
+function clearHist(){ if(!confirm('¿Borrar todos los productos del historial?')) return; L.del('historial'); route() }
+function remember(p){ p.seen=Date.now(); L.set('historial', [p, ...L.get('historial',[]).filter(x=>x.code!==p.code)].slice(0,60)) }
 
 /* ==========================================================================
    Cámara y lector de códigos
@@ -801,10 +997,11 @@ function typeCode(){
    ========================================================================== */
 function looking(code){
   theme('light'); window.scrollTo(0,0);
-  root.innerHTML=`<div class="light"><div class="bar">${brandHtml()}</div><div class="look">
+  root.innerHTML=`<div class="page">${topBar('')}<div class="look">
     <span class="spinner"></span>
     <h3>Buscando el producto…</h3><p>${esc(code)}</p>
   </div></div>`;
+  enter();
 }
 let openSeq=0;
 async function openProduct(code){
@@ -851,13 +1048,14 @@ function result(p){
   const ingrHtml = r.ingr ? `<div class="ingr">${langTag}${highlight(r.ingr, r)}</div>`
     : p.it && p.it.length ? `<div class="ingr">${esc(p.it.map(x=>x[1]||x[0].replace(/^[a-z]{2}:/,'').replace(/-/g,' ')).join(', '))}</div>`
     : `<div class="ingr">No hay lista de ingredientes en texto para este producto.</div>`;
-  root.innerHTML = `
-    <header class="rhead ${r.s}"><div class="bar">${brandHtml()}<div class="sp"></div><button class="av" onclick="go('perfil')">${USER}Mis alergias</button></div>
+  root.innerHTML = `<div class="page">
+    ${topBar('Resultado')}
+    <header class="rhead ${r.s}">
       <div class="in">
         <div class="prod"><div class="pimg" style="${p.img?`background-image:url('${esc(p.img)}')`:''}">${p.img?'':BOX}</div>
           <div><h1 class="pname">${esc(p.name||'Producto sin nombre')}</h1><div class="pbrand">${esc([p.brand,p.qty].filter(Boolean).join(' · ')||(p.local?'Leído de tu foto':'Marca desconocida'))}</div></div></div>
         <div class="verd"><div class="badge">${v.i}</div><div><h2>${v.h}</h2>${sub?`<p>${sub}</p>`:''}</div></div>
-        <ul class="why">${why.map((x,i)=>`<li>${whyIco(x)}<div><b>${x.b}</b><span>${x.d}</span></div></li>`).join('')}</ul>
+        <ul class="why">${why.map((x,i)=>`<li style="--i:${i}">${whyIco(x)}<div><b>${x.b}</b><span>${x.d}</span></div></li>`).join('')}</ul>
         <div class="forwho">${mineHtml(true)}</div>
       </div>
     </header>
@@ -869,8 +1067,9 @@ function result(p){
       <div class="disc"><span>ⓘ</span><span>${p.local?'Este producto no está en la base de datos: el resultado sale solo de tu foto.':`Datos de <a href="https://es.openfoodfacts.org/producto/${esc(p.code)}" target="_blank" rel="noopener">Open Food Facts</a>, una base de datos abierta que rellenan los propios consumidores. Pueden estar incompletos o ser de una receta antigua.`} <b>Comprueba siempre la etiqueta del envase.</b>${p.local?'':' Si ves un error, puedes corregirlo allí.'}</span></div>
       <div class="meta"><span>Código ${esc(p.code)}</span>${p.mod?`<span>Datos actualizados el ${esc(new Date(p.mod*1000).toLocaleDateString('es-ES'))}</span>`:''}</div>
     </div>
-    <div style="height:110px"></div>
-    <button class="btn forest fab" onclick="scan()">${SCANI}<span>Escanear otro producto</span></button>`;
+    </div>
+    <button class="scanfab" onclick="scan()" aria-label="Escanear otro producto">${SCANI}</button>`;
+  enter();
   bindOcr(p);
   if(canOcr) runOcr(p, p.iimg.replace(/\.\d+\.jpg$/, '.full.jpg'), 'off');
   if(!reduceMotion() && navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(r.s==='ok'?[10,40,10]:r.s==='bad'?[60]:[25]);
@@ -969,9 +1168,9 @@ function highlight(text, r){
 }
 function notFound(code, offline, err){
   theme('light'); window.scrollTo(0,0);
-  root.innerHTML=`<div class="light"><div class="bar">${brandHtml()}</div>
+  root.innerHTML=`<div class="page">${topBar('')}
     <div class="nf" id="nf">
-      <h1 class="hi">${offline?'Sin conexión':'Producto no encontrado'}</h1>
+      <h1 class="ltitle">${offline?'Sin conexión':'Producto no encontrado'}</h1>
       <div class="codebox">${esc(code)}</div>
       <p style="margin:0 0 18px;color:var(--ink-2)">${offline?`No hemos podido consultar el producto (${esc(err && err.message || 'error de red')}). Inténtalo de nuevo cuando tengas cobertura.`:'Este código no está en Open Food Facts. Pasa con productos nuevos o poco comunes. Puedes hacer una foto a la lista de ingredientes y se revisa igual.'}</p>
       ${offline?`<button class="btn forest block" onclick="openProduct('${esc(code)}')">Reintentar</button>`:`<div class="ocrbox" style="margin-bottom:10px"><p id="ocrMsg" style="margin-top:2px">Que se vea entera la lista de ingredientes, de cerca, recta y con buena luz.</p><div class="ocrbar" id="ocrBar" hidden><i></i></div>
@@ -979,8 +1178,8 @@ function notFound(code, offline, err){
       <button class="btn line block" onclick="scan()">${SCANI}Escanear otro</button>
       <button class="btn line block" style="margin-top:10px" onclick="typeCode()">Revisar los números</button>
       <div class="disc"><span>ⓘ</span><span>¿Quieres ayudar a otros alérgicos? Puedes añadir este producto a <a href="https://es.openfoodfacts.org/cgi/product.pl?type=add&code=${esc(code)}" target="_blank" rel="noopener">Open Food Facts</a> con una foto de la etiqueta.</span></div>`}
-      <button class="btn ghost block" style="margin-top:10px" onclick="go('')">Volver al inicio</button>
     </div></div>`;
+  enter();
   /* Producto que no está en la base: se guarda solo con lo leído de tu foto */
   if(!offline) bindOcr({code, local:true, name:'', brand:'', qty:'', img:'', at:[], tt:[], ingr:'', ilang:'', it:[], iimg:'', mod:0});
 }
@@ -990,34 +1189,49 @@ function notFound(code, offline, err){
    ========================================================================== */
 function profile(){
   theme('light'); window.scrollTo(0,0);
-  root.innerHTML = `<div class="light">
-    <div class="bar">${brandHtml()}<div class="sp"></div><span class="saved" id="saved">Guardado ✓</span></div>
-    <div class="profile" id="pf">
-      <h1>Mis alergias</h1>
-      <p class="small muted" style="margin:0 0 4px">Se guardan solo en este móvil. Los cambios se aplican también a lo que ya has escaneado.</p>
-      <div class="sec">Alérgenos</div>
+  const hist=L.get('historial',[]).map(p=>analyze(p,P).s);
+  const nm=(P.name||'').trim();
+  root.innerHTML = `<div class="page profile" id="pf">
+      <div class="ptop"><h1 class="ltitle">Perfil</h1><span class="saved" id="saved">Guardado ✓</span></div>
+      <div class="phead">
+        <div class="avatar" id="avt">${nm?esc(nm[0].toUpperCase()):USER_T}</div>
+        <input class="nmin" id="nm" value="${esc(nm)}" placeholder="Tu nombre" maxlength="30" autocomplete="given-name" enterkeyhint="done">
+        <div class="small muted">Tus datos se quedan en este móvil</div>
+      </div>
+      <div class="stats">
+        <div><b>${hist.length}</b><span>Escaneados</span></div>
+        <div class="ok"><b>${hist.filter(s=>s==='ok').length}</b><span>Aptos</span></div>
+        <div class="bad"><b>${hist.filter(s=>s==='bad').length}</b><span>No aptos</span></div>
+      </div>
+      <div class="sec">Mis alergias</div>
       <div class="atiles" id="tiles">${ALG.map(a=>tileA(a,P.allergens)).join('')}</div>
       <div class="sec">Trazas</div>
-      ${choices(P.traces)}
+      <label class="card sw"><span><b>Tolero las trazas</b><small id="trs">${P.traces?'Los productos que solo «pueden contener» algo tuyo saldrán en naranja.':'Si pone «puede contener» algo tuyo, saldrá como no apto.'}</small></span><input type="checkbox" class="tgl" id="tr" ${P.traces?'checked':''}></label>
       <div class="sec">Otras cosas que evitas</div>
       ${extrasHtml(P.extras)}
-      <div class="sec">Tus datos</div>
-      <p class="small muted" style="margin:0">No hay cuenta ni servidor propio: tus alergias y tu historial están solo en este navegador. Para buscar un producto solo se envía su código de barras a Open Food Facts.</p>
-      <button class="btn ghost" style="color:var(--bad);margin-top:8px;padding-left:0" onclick="wipe()">Borrar mis alergias y el historial</button>
-    </div>
-    <div class="foot"><div class="in"><button class="btn forest block" onclick="go('')">Listo</button></div></div>
-  </div>`;
+      <div class="sec">Privacidad</div>
+      <div class="card small" style="color:var(--ink-2)">No hay cuenta ni servidor propio: tus alergias y tu historial están solo en este navegador. Para buscar un producto solo se envía su código de barras a Open Food Facts.</div>
+      <button class="btn line block danger" style="margin-top:22px" onclick="wipe()">Borrar mis datos</button>
+      <p class="foot-note">comprasegura · datos de Open Food Facts</p>
+    </div>`;
+  enter();
   const saved=()=>{ saveP(); const s=document.getElementById('saved'); if(s){ s.classList.add('on'); clearTimeout(s._t); s._t=setTimeout(()=>s.classList.remove('on'),1400) } };
   bindTiles(k=>{
     if(P.allergens.length===1 && P.allergens[0]===k && !(P.extras||[]).length){ toast('Deja al menos un alérgeno marcado'); return false }
     P.allergens = P.allergens.includes(k) ? P.allergens.filter(z=>z!==k) : [...P.allergens,k]; saved();
   });
-  bindChoices(v=>{ P.traces=v; saved() });
+  const tr=document.getElementById('tr');
+  tr.onchange=()=>{ P.traces=tr.checked; if(navigator.vibrate) navigator.vibrate(6);
+    document.getElementById('trs').textContent = P.traces?'Los productos que solo «pueden contener» algo tuyo saldrán en naranja.':'Si pone «puede contener» algo tuyo, saldrá como no apto.'; saved() };
+  const ni=document.getElementById('nm'), av=document.getElementById('avt');
+  ni.oninput=()=>{ const v=ni.value.trim(); av.innerHTML = v ? esc(v[0].toUpperCase()) : USER_T };
+  ni.onchange=()=>{ P.name=ni.value.trim(); saved() };
+  ni.onkeydown=e=>{ if(e.key==='Enter') ni.blur() };
   bindExtras(P, saved);
 }
 function wipe(){
   if(!confirm('Se borrarán tus alergias y la lista de productos escaneados de este móvil. ¿Seguir?')) return;
-  ['perfil','historial','borrador'].forEach(L.del); P=null; draft={allergens:[],traces:false,extras:[]}; step=0;
+  ['perfil','historial','borrador'].forEach(L.del); P=null; draft={allergens:[],traces:false,extras:[]}; step=0; histFilter='all';
   history.replaceState(null,'',location.pathname); route(); toast('Datos borrados');
 }
 
