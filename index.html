@@ -26,7 +26,8 @@
   --r:14px; --mint:var(--ink-2);
 }
 *{box-sizing:border-box} [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;background:var(--sbar,#f5f1e8)}
+.sbar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--sbar,#f5f1e8);z-index:50;pointer-events:none;transition:background .3s}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh}
 button,input{font:inherit;color:inherit} button{cursor:pointer}
 a{color:inherit}
@@ -589,6 +590,7 @@ label.typecode{cursor:pointer}
 </style>
 </head>
 <body>
+<div class="sbar" aria-hidden="true"></div>
 <div class="shell" id="root"></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -672,7 +674,13 @@ const L = {
 };
 const root = document.getElementById('root');
 function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2800) }
-const theme = t => { document.querySelector('meta[name=theme-color]').content = t==='dark' ? '#000000' : '#12352b' };
+/* Color de la franja de arriba (detrás de la hora). El iPhone la tiñe con el color de la página:
+   verde en las pantallas con cabecera verde, crema en la bienvenida y negro con la cámara. */
+const theme = t => {
+  const c = t==='dark' ? '#000000' : (P && P.ok_at) ? '#12352b' : '#f5f1e8';
+  document.querySelector('meta[name=theme-color]').content = c;
+  document.documentElement.style.setProperty('--sbar', c);
+};
 /* Foto de perfil: se recorta en cuadrado y se guarda pequeña (JPEG) en este móvil */
 const foto = () => L.get('foto', null);
 function pickPhoto(){
