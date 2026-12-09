@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f6f6f3">
+<meta name="theme-color" content="#f5f1e8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="iconos/icono-192.png">
 <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
@@ -11,17 +11,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="comprasegura">
 <title>comprasegura · ¿lo puedo comer?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <style>
 /* Estilo deliberadamente sobrio: tipografía del sistema, un solo color de marca
    y colores de semáforo para el veredicto. Lo importante es leer rápido en el pasillo del súper. */
 :root{
-  --bg:#f6f6f3; --card:#fff; --ink:#1b1d1c; --ink-2:#4f5452; --ink-3:#848986; --line:#e2e2dd; --line-2:#c9cac4; --tint:#ecece7;
-  --brand:#1f5a44; --brand-2:#174635;
-  --ok:#1c7a4b; --ok-soft:#e3f2e9; --warn:#9a5c00; --warn-soft:#fbefd9; --bad:#b3261e; --bad-soft:#fbe4e1; --unk:#5d6461;
-  --sans:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --r:12px;
-  /* nombres antiguos que aún usa algún estilo en línea */
-  --cream:var(--bg); --forest:var(--brand); --mint:var(--ink-2); --lime:var(--brand);
+  --forest:#12352b; --forest-2:#1b4a3c; --forest-3:#2a6150; --lime:#d9f26b; --cream:#f5f1e8;
+  --bg:var(--cream); --card:#fffdf8; --ink:#17201c; --ink-2:#4d5853; --ink-3:#86908b; --line:#e3ded2; --line-2:#cfc8b8; --tint:#ebe5d8;
+  --brand:var(--forest); --brand-2:#0d281f;
+  --ok:#1d8a57; --ok-soft:#dcf1e4; --warn:#b97a0c; --warn-soft:#f8ecd0; --bad:#c4442a; --bad-soft:#f9e0d8; --unk:#5d6461;
+  --serif:"Fraunces", Georgia, serif; --sans:"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r:14px; --mint:var(--ink-2);
 }
 *{box-sizing:border-box} [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -366,6 +368,110 @@ label.typecode{cursor:pointer}
 .toast{bottom:calc(92px + env(safe-area-inset-bottom));transition:opacity .25s,transform .35s var(--spring);transform:translate(-50%,10px)}
 .toast.on{transform:translate(-50%,0)}
 
+/* ==========================================================================
+   Piel: verde bosque, lima y crema, con títulos en Fraunces
+   ========================================================================== */
+.ltitle,.welcome h1,.steps h2,.verd h2,.pname,.bigscan b,.sec,.cam .msg h3,.sheet h3,.nmin,.stats b,.avatar{font-family:var(--serif)}
+.ltitle{font-weight:450;font-size:38px;letter-spacing:-.035em;font-variation-settings:"opsz" 144}
+.ltitle em{font-style:italic;color:var(--forest-3)}
+.profile h1.ltitle{font-size:38px;margin:6px 0 16px}
+.welcome h1{font-weight:400;font-size:clamp(44px,12vw,64px);line-height:.98;letter-spacing:-.045em}
+.welcome h1 em{font-style:italic;color:var(--forest-3)}
+.steps h2{font-weight:400;font-size:34px;letter-spacing:-.03em}
+.sec{font-weight:500;font-size:22px;letter-spacing:-.015em;margin:30px 0 10px}
+.sec button,.sec a{font-family:var(--sans)}
+.how .n{background:var(--lime);color:var(--forest)}
+
+/* botones */
+.btn{border-radius:999px;font-weight:650}
+.btn.lime{background:var(--lime);color:var(--forest)}
+.btn.lime:active{background:#c9e256}
+.btn.forest{background:var(--forest);color:var(--cream)}
+.btn.forest svg{color:var(--lime)}
+.btn.line{background:transparent;border:1.5px solid var(--line-2)}
+.welcome .btn,.foot .btn#next{background:var(--forest);color:var(--cream)}
+
+/* selección de alérgenos */
+.at{border-radius:18px;border:1.5px solid var(--line);background:var(--card)}
+.at.sel{background:var(--forest);border-color:var(--forest);color:var(--cream);box-shadow:none}
+.at .ck{background:var(--lime);color:var(--forest)}
+.choice{border-radius:18px;border:1.5px solid var(--line)}
+.choice.sel{border-color:var(--forest);box-shadow:none}
+.choice.sel::before{border-color:var(--forest)}
+.choice b{font-family:var(--serif);font-weight:500;font-size:19px}
+.xchip{background:var(--forest);color:var(--cream);border:none;border-radius:99px}
+.sugg button{border:1.5px dashed var(--line-2);border-radius:99px}
+.progress i.on{background:var(--forest)}
+.foot{background:linear-gradient(to top, var(--cream) 65%, rgba(245,241,232,0));border-top:none}
+
+/* inicio */
+.bigscan{position:relative;overflow:hidden;border-radius:28px;padding:24px 22px;background:var(--forest);box-shadow:0 24px 40px -24px rgba(18,53,43,.85)}
+.bigscan::after{content:"";position:absolute;right:-60px;top:-70px;width:200px;height:200px;border-radius:50%;border:30px solid rgba(217,242,107,.1);pointer-events:none}
+.bigscan .sico{background:var(--lime);color:var(--forest);border-radius:16px;width:56px;height:56px}
+.bigscan b{font-weight:400;font-size:27px;letter-spacing:-.02em;line-height:1.05}
+.bigscan span{color:rgba(245,241,232,.72)}
+.qa>*{border-radius:20px;background:var(--card)}
+.qa svg{background:var(--lime);color:var(--forest);border-radius:12px}
+.chip{border-radius:99px;background:var(--card)}
+.chip .ico{color:var(--forest-3)}
+.sec button,.sec a{color:var(--forest-3)}
+.rcard{border-radius:20px}
+.rcard .im{border-radius:14px;background-color:#efe9dc}
+.empty{border-radius:20px}
+
+/* barra inferior */
+.tabs{background:rgba(245,241,232,.86);border-top:1px solid rgba(18,53,43,.08)}
+.tabs .ind{background:var(--lime)}
+.tab.on{color:var(--forest)}
+.tab.on svg :first-child{fill-opacity:.12}
+
+/* historial */
+.seg button{border-radius:99px;border:1.5px solid var(--line)}
+.seg button.on{background:var(--forest);border-color:var(--forest);color:var(--cream)}
+.seg button.on i{color:var(--lime);opacity:1}
+.thumb{border-radius:14px;background-color:#efe9dc;border:none}
+.grp{font-family:var(--serif);font-style:italic;font-weight:400;font-size:17px;color:var(--ink-2)}
+
+/* perfil */
+.avatar{background:var(--forest);color:var(--lime);font-weight:500;font-size:40px;position:relative}
+.avatar::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--lime);opacity:.7}
+.nmin{font-weight:500;font-size:26px;letter-spacing:-.02em}
+.stats{border-radius:20px}
+.stats b{font-weight:500;font-size:28px}
+.stats .ok b{color:var(--forest-3)}
+.card{border-radius:20px}
+.tgl:checked{background:var(--forest)}
+.tgl:checked::after{background:var(--lime)}
+.ptop .saved{background:var(--lime);color:var(--forest)}
+
+/* resultado */
+.verd{border-radius:28px;padding:20px;background:var(--forest);color:var(--cream);position:relative;overflow:hidden}
+.verd::after{content:"";position:absolute;right:-50px;top:-60px;width:170px;height:170px;border-radius:50%;border:26px solid rgba(255,255,255,.06);pointer-events:none}
+.rhead.warn .verd,.rhead.check .verd{background:#5b3f07}
+.rhead.bad .verd{background:#5c1f12}
+.rhead.unknown .verd{background:#2f3a35}
+.badge{width:64px;height:64px}
+.badge svg{width:34px;height:34px}
+.rhead.ok .badge{background:var(--lime);color:var(--forest)}
+.rhead.warn .badge,.rhead.check .badge{background:#f2b84b;color:#4a3205}
+.rhead.bad .badge{background:#ff8a6e;color:#4a1409}
+.rhead.unknown .badge{background:rgba(255,255,255,.16);color:#fff;font-family:var(--serif)}
+.verd h2{font-weight:400;font-size:clamp(34px,9.5vw,44px);letter-spacing:-.04em;line-height:.95}
+.verd p{color:rgba(245,241,232,.82)}
+.pname{font-weight:450;font-size:clamp(23px,6.4vw,28px);letter-spacing:-.02em}
+.pimg{border-radius:18px;border:none;box-shadow:0 10px 24px -14px rgba(0,0,0,.45)}
+.why{border-radius:20px}
+.rhead.ok .why li .ico{color:var(--forest-3)}
+.body h4{font-family:var(--serif);font-style:italic;font-weight:400;font-size:22px}
+.ingr,.ocrbox{border-radius:18px}
+.scanfab{background:var(--forest);color:var(--lime);box-shadow:0 14px 30px -10px rgba(18,53,43,.7)}
+.tbar{background:rgba(245,241,232,.88)}
+.tbar .back{color:var(--forest-3)}
+.tbar .tt{font-family:var(--serif);font-weight:500}
+.spinner{border-top-color:var(--forest)}
+.toast{background:var(--forest);color:var(--cream);border-radius:14px}
+:focus-visible{outline-color:var(--forest-3)}
+
 @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation:none!important;transition:none!important} }
 </style>
 </head>
@@ -453,7 +559,7 @@ const L = {
 };
 const root = document.getElementById('root');
 function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2800) }
-const theme = t => { document.querySelector('meta[name=theme-color]').content = t==='dark' ? '#000000' : '#f6f6f3' };
+const theme = t => { document.querySelector('meta[name=theme-color]').content = t==='dark' ? '#000000' : '#f5f1e8' };
 const brandHtml = () => `<a class="brand" href="#" onclick="event.preventDefault();go('')">${LOGO}<span class="word">comprasegura</span></a>`;
 
 /* Perfil: solo en este móvil */
@@ -683,7 +789,7 @@ function onboarding(dir='in'){
   if(step===0){
     root.innerHTML = `<div class="dark"><div class="bar">${brandHtml()}</div>
       <div class="welcome">
-        <h1>¿Lo puedo comer?</h1>
+        <h1>¿Lo puedo <em>comer</em>?</h1>
         <p>Escaneas el código de barras de un producto y te dice si lleva algo a lo que eres alérgico, mirando los ingredientes y las trazas.</p>
         <ol class="how">
           <li><span class="n">1</span><span><b>Marcas tus alergias</b>Una vez. Se guardan en el móvil, no hay cuenta.</span></li>
@@ -772,7 +878,7 @@ function home(){
   const first=(P.name||'').trim().split(/\s+/)[0];
   root.innerHTML = `<div class="page home">
       <div class="bar">${brandHtml()}</div>
-      <h1 class="ltitle">${first?`Hola, ${esc(first)}`:'Hola'}</h1>
+      <h1 class="ltitle">${first?`Hola, <em>${esc(first)}</em>`:'<em>Hola</em>'}</h1>
       <button class="bigscan" onclick="scan()"><span class="sico">${SCANI}</span><span><b>Escanear producto</b><span>Apunta al código de barras del envase</span></span></button>
       <div class="qa"><button class="press" onclick="typeCode()">${KEYS}<span>Escribir el número</span></button>${photoCodeBtn('press','Código desde una foto')}</div>
       <div class="sec">Tus alergias<button onclick="go('perfil')">Editar</button></div>
