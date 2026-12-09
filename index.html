@@ -1099,9 +1099,29 @@ function camClip(el, open){
   const k=[`circle(30px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`];
   return el.animate({clipPath: open?k:k.reverse()}, {duration: open?460:300, easing: open?'cubic-bezier(.2,.8,.2,1)':'cubic-bezier(.4,0,.6,1)', fill:'both'});
 }
+/* El iPhone vuelve a pedir permiso cada vez que se abre la cámara de cero. Para no preguntar en cada escaneo,
+   al cerrar la cámara la dejamos "aparcada" (pausada) un par de minutos y se reutiliza si vuelves a escanear.
+   Se apaga del todo al pasar ese tiempo o al salir de la app. */
+let parked=null, parkT=0;
+const PARK_MS=120000;
+function killParked(){ clearTimeout(parkT); if(parked) parked.getTracks().forEach(t=>t.stop()); parked=null }
+function parkStream(st){
+  if(parked && parked!==st) killParked();
+  st.getVideoTracks().forEach(t=>{ t.enabled=false; try{ t.applyConstraints({advanced:[{torch:false}]}).catch(()=>{}) }catch{} });
+  parked=st; clearTimeout(parkT); parkT=setTimeout(killParked, PARK_MS);
+}
+function takeParked(){
+  const st=parked; if(!st) return null;
+  clearTimeout(parkT); parked=null;
+  if(!st.getVideoTracks().some(t=>t.readyState==='live')){ st.getTracks().forEach(t=>t.stop()); return null }
+  st.getVideoTracks().forEach(t=>t.enabled=true);
+  return st;
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) killParked() });
+addEventListener('pagehide', killParked);
 function stopCam(anim){
   if(!cam) return; cam.stop=true;
-  if(cam.stream) cam.stream.getTracks().forEach(t=>t.stop());
+  if(cam.stream) parkStream(cam.stream);
   const el=cam.el; cam=null;
   if(!el) return;
   const a=anim && camClip(el,false);
@@ -1192,14 +1212,16 @@ async function scan(){
     el.querySelector('#ty2').onclick=()=>{ stopCam(); theme('light'); typeCode() }; el.querySelector('#cx2').onclick=()=>{ stopCam(true); theme('light') } };
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return fail('Sin cámara', location.protocol!=='https:' && location.hostname!=='localhost' ? 'La cámara solo funciona si la página se abre con https://. Mientras tanto, puedes escribir los números del código.' : 'Este navegador no deja usar la cámara. Puedes escribir los números que hay debajo de las barras.');
   let detect;
+  const reuse=takeParked();
   try{
     const [stream, d] = await Promise.all([
-      navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080}}}),
+      reuse || navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080}}}),
       makeDetector(),
     ]);
     if(me.stop){ stream.getTracks().forEach(t=>t.stop()); return }
     me.stream=stream; detect=d;
   }catch(e){
+    if(reuse) parkStream(reuse);
     if(e && (e.name==='NotAllowedError' || e.name==='SecurityError')) return fail('Sin permiso para la cámara', 'Has bloqueado el permiso de la cámara. Actívalo en los ajustes del navegador para esta página (el candado junto a la dirección) o escribe los números del código.');
     if(e && (e.name==='NotFoundError' || e.name==='OverconstrainedError')) return fail('No hay cámara', 'No encontramos ninguna cámara en este dispositivo. Puedes escribir los números del código.');
     return fail('No se ha podido abrir', esc(e && e.message || 'Error desconocido'));
