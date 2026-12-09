@@ -145,8 +145,11 @@ label.typecode{cursor:pointer}
 .empty-h{padding:18px 0;color:var(--ink-3);font-size:14.5px}
 
 /* ---------- cámara ---------- */
-.cam{position:fixed;inset:0;background:#000;z-index:40;color:#fff;animation:fade .15s both}
-.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam{position:fixed;inset:0;background:#000;z-index:40;color:#fff;overflow:hidden}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity .4s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.cam.live video{opacity:1;transform:none}
+.cam .frame,.cam .hint{transition:opacity .35s ease .1s}
+.cam:not(.live) .frame,.cam:not(.live) .hint{opacity:.35}
 .cam .frame{position:absolute;left:50%;top:44%;width:min(82vw,380px);height:min(42vw,190px);transform:translate(-50%,-50%);border-radius:10px;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}
 .cam .frame i{position:absolute;width:28px;height:28px;border:3px solid #fff}
 .cam .frame i:nth-child(1){left:-2px;top:-2px;border-right:none;border-bottom:none;border-radius:10px 0 0 0}
@@ -1005,10 +1008,25 @@ function remember(p){ p.seen=Date.now(); L.set('historial', [p, ...L.get('histor
    el lector ZXing, que se descarga solo la primera vez que hace falta.
    ========================================================================== */
 let cam=null;
-function stopCam(){
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)');
+/* Círculo que nace en el botón de la cámara (o en el centro si no se ve la barra) */
+function camOrigin(){
+  const b=document.querySelector('.tabs:not(.off) .tscan'), r=b && b.getBoundingClientRect();
+  return r && r.width ? [r.left+r.width/2, r.top+r.height/2] : [innerWidth/2, innerHeight/2];
+}
+function camClip(el, open){
+  if(REDUCED.matches || !el.animate) return null;
+  const [x,y]=camOrigin(), R=Math.hypot(Math.max(x,innerWidth-x), Math.max(y,innerHeight-y));
+  const k=[`circle(30px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`];
+  return el.animate({clipPath: open?k:k.reverse()}, {duration: open?460:300, easing: open?'cubic-bezier(.2,.8,.2,1)':'cubic-bezier(.4,0,.6,1)', fill:'both'});
+}
+function stopCam(anim){
   if(!cam) return; cam.stop=true;
   if(cam.stream) cam.stream.getTracks().forEach(t=>t.stop());
-  cam.el && cam.el.remove(); cam=null;
+  const el=cam.el; cam=null;
+  if(!el) return;
+  const a=anim && camClip(el,false);
+  if(a) a.onfinish=()=>el.remove(); else el.remove();
 }
 let zxingP=null;
 function loadZXing(){
@@ -1086,13 +1104,13 @@ async function scan(){
     <div class="hint" id="hint">Apunta al código de barras<small>Ponlo dentro del recuadro, en horizontal</small></div>
     <div class="top"><button class="round" id="cx" aria-label="Cerrar">${CLOSE}</button><div class="sp"></div><button class="round" id="torch" aria-label="Linterna" hidden>${BOLT}</button></div>
     <div class="bottom" style="gap:8px"><button class="btn sm" id="ty">${KEYS}Escribir</button>${photoCodeBtn('btn sm','Hacer foto')}</div>`;
-  document.body.appendChild(el); theme('dark');
+  document.body.appendChild(el); theme('dark'); camClip(el,true);
   cam={el, stop:false};
   const me=cam;
-  el.querySelector('#cx').onclick=()=>{ stopCam(); theme('light') };
+  el.querySelector('#cx').onclick=()=>{ stopCam(true); theme('light') };
   el.querySelector('#ty').onclick=()=>{ stopCam(); theme('light'); typeCode() };
   const fail=(t,p)=>{ if(me.stop) return; el.insertAdjacentHTML('beforeend',`<div class="msg"><h3>${t}</h3><p>${p}</p><button class="btn lime" id="ty2">${KEYS}Escribir el código</button>${photoCodeBtn('btn line','Leerlo de una foto').replace('class="btn line','style="margin-top:8px" class="btn line')}<button class="btn ghost" style="color:var(--mint);margin-top:6px" id="cx2">Volver</button></div>`);
-    el.querySelector('#ty2').onclick=()=>{ stopCam(); theme('light'); typeCode() }; el.querySelector('#cx2').onclick=()=>{ stopCam(); theme('light') } };
+    el.querySelector('#ty2').onclick=()=>{ stopCam(); theme('light'); typeCode() }; el.querySelector('#cx2').onclick=()=>{ stopCam(true); theme('light') } };
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return fail('Sin cámara', location.protocol!=='https:' && location.hostname!=='localhost' ? 'La cámara solo funciona si la página se abre con https://. Mientras tanto, puedes escribir los números del código.' : 'Este navegador no deja usar la cámara. Puedes escribir los números que hay debajo de las barras.');
   let detect;
   try{
@@ -1107,7 +1125,11 @@ async function scan(){
     if(e && (e.name==='NotFoundError' || e.name==='OverconstrainedError')) return fail('No hay cámara', 'No encontramos ninguna cámara en este dispositivo. Puedes escribir los números del código.');
     return fail('No se ha podido abrir', esc(e && e.message || 'Error desconocido'));
   }
-  const v=el.querySelector('video'); v.srcObject=me.stream;
+  const v=el.querySelector('video');
+  /* La imagen se muestra solo cuando ya tiene su tamaño real, para que no aparezca pequeña y luego salte */
+  const live=()=>{ if(v.videoWidth && !me.stop) requestAnimationFrame(()=>el.classList.add('live')) };
+  v.addEventListener('playing',live); v.addEventListener('resize',live); v.addEventListener('loadeddata',live);
+  v.srcObject=me.stream;
   try{ await v.play() }catch{}
   /* Linterna, si el móvil la tiene */
   const track=me.stream.getVideoTracks()[0];
