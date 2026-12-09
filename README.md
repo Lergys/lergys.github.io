@@ -6,7 +6,7 @@ Es una app **independiente**: tiene su propia carpeta y no comparte archivos, cu
 
 ## Cómo funciona
 
-1. **Perfil (una vez):** marcas tus alérgenos (los 14 oficiales), si toleras trazas y, si quieres, otras cosas que evitas (kiwi, melocotón…). Se guarda **solo en el móvil** (`localStorage`): no hay cuentas ni servidor propio.
+1. **Perfil (una vez):** marcas tus alérgenos (los 14 oficiales), si toleras trazas y, si quieres, otras cosas que evitas (kiwi, melocotón…). Se guarda en el móvil (`localStorage`). Si quieres, puedes **iniciar sesión** (correo y contraseña o Google) y entonces alergias, historial y foto se guardan también en tu cuenta para recuperarlos en otro móvil. Las cuentas van con Firebase (proyecto `applergys`): Authentication para el acceso y Firestore para los datos, en el documento `users/{uid}`, que según las reglas solo puede leer y escribir su dueño. Sin iniciar sesión todo sigue solo en el móvil.
 2. **Escanear:** la cámara lee códigos EAN-13, EAN-8, UPC-A y UPC-E. Usa el lector nativo del navegador cuando existe (Chrome en Android) y, si no (iPhone), el lector [ZXing](https://github.com/zxing-js/library), que se descarga solo la primera vez. El código tiene que leerse igual dos veces y tener bien el dígito de control, para evitar lecturas falsas. Si la cámara en directo no lo pilla, se puede **leer el código de una foto** (prueba la foto girada en las cuatro posiciones) o escribir los números.
 3. **Consulta:** busca el producto en [Open Food Facts](https://es.openfoodfacts.org), una base de datos abierta y colaborativa con muchísimos productos españoles (Hacendado, etc.). **Solo se envía el número del código de barras**, nunca las alergias.
 4. **Veredicto:**

@@ -1611,7 +1611,16 @@ async function wipe(){
    se guardan también en la nube (Firestore, documento users/{uid}) para
    recuperarlos en otro móvil. Firebase solo se descarga si hace falta.
    ========================================================================== */
-const FB_CONFIG = null;   // configuración del proyecto de Firebase (apiKey, authDomain, projectId, appId…)
+/* Proyecto de Firebase «AppLergys». Estos datos no son secretos: la seguridad la ponen
+   las reglas de Firestore (cada usuario solo puede leer y escribir su users/{uid}). */
+const FB_CONFIG = {
+  apiKey: "AIzaSyBl-iTpbA87CoXlCieddX-NHM5KaTx4aAg",
+  authDomain: "applergys.firebaseapp.com",
+  projectId: "applergys",
+  storageBucket: "applergys.firebasestorage.app",
+  messagingSenderId: "643129272287",
+  appId: "1:643129272287:web:9747ad8bc7e9e24d51466a"
+};
 const FBU = 'https://www.gstatic.com/firebasejs/11.0.2/';
 let fb=null, fbP=null, user=null, syncT=0;
 function loadFb(){
