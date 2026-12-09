@@ -9,8 +9,8 @@
 <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="comprasegura">
-<title>comprasegura · ¿lo puedo comer?</title>
+<meta name="apple-mobile-web-app-title" content="Lergys">
+<title>Lergys · ¿lo puedo comer?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
@@ -525,6 +525,8 @@ label.typecode{cursor:pointer}
 .tbar .back{color:var(--lime)}
 .tbar .tt{color:var(--cream)}
 .rhead .in{padding-top:14px}
+/* marca Lergys */
+.brand .word{font-family:var(--serif);font-size:23px;font-weight:600;letter-spacing:-.02em;line-height:1}
 /* subir a Open Food Facts */
 .share{margin-top:16px;padding:18px;border-radius:20px;background:var(--forest);color:var(--cream)}
 .share .shtop{display:flex;gap:12px;align-items:flex-start}
@@ -573,7 +575,7 @@ label.typecode{cursor:pointer}
 
 <script>
 /* ==========================================================================
-   comprasegura · escáner de alérgenos para productos del supermercado.
+   Lergys · escáner de alérgenos para productos del supermercado.
    App independiente: no usa cuentas ni servidor propio. El perfil se guarda
    solo en este móvil; los datos de los productos vienen de Open Food Facts
    (base de datos abierta y colaborativa). A Open Food Facts solo se le envía
@@ -672,7 +674,7 @@ function setPhoto(f){
   img.src=url;
 }
 function rmPhoto(){ L.del('foto'); updTabPhoto(); profile() }
-const brandHtml = () => `<a class="brand" href="#" onclick="event.preventDefault();go('')">${LOGO}<span class="word">comprasegura</span></a>`;
+const brandHtml = () => `<a class="brand" href="#" onclick="event.preventDefault();go('')">${LOGO}<span class="word">lergys</span></a>`;
 
 /* Perfil: solo en este móvil */
 let P = L.get('perfil', null);                   // {allergens:[], traces:bool, extras:[], ok_at}
@@ -1567,7 +1569,7 @@ function profile(){
       <div class="sec">Privacidad</div>
       <div class="card small" style="color:var(--ink-2)">No hay cuenta ni servidor propio: tus alergias y tu historial están solo en este navegador. Para buscar un producto solo se envía su código de barras a Open Food Facts.</div>
       <button class="btn line block danger" style="margin-top:22px" onclick="wipe()">Borrar mis datos</button>
-      <p class="foot-note">comprasegura · datos de Open Food Facts</p>
+      <p class="foot-note">Lergys · datos de Open Food Facts</p>
     </div>`;
   enter();
   const ni=document.getElementById('nm'), av=document.getElementById('avt');
