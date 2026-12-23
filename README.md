@@ -1,6 +1,6 @@
-# Lergys · ¿lo puedo comer?
+# Lergys · mira qué lleva
 
-App web para alérgicos: escaneas el **código de barras** de un producto del supermercado (Mercadona, Carrefour, Lidl, Dia… cualquiera) y te dice al momento si lo puedes comer según tus alergias, **y por qué**, trazas incluidas.
+App web para alérgicos: escaneas el **código de barras** de un producto del supermercado (Mercadona, Carrefour, Lidl, Dia… cualquiera) y te dice al momento si aparece algo a lo que eres alérgico, **y dónde**, trazas incluidas. También puedes buscarlo por su nombre o hacer una foto a la etiqueta.
 
 Es una app **independiente**: tiene su propia carpeta y no comparte archivos, cuentas ni base de datos con ninguna otra.
 
@@ -8,18 +8,21 @@ Es una app **independiente**: tiene su propia carpeta y no comparte archivos, cu
 
 1. **Perfil (una vez):** marcas tus alérgenos (los 14 oficiales), si toleras trazas y, si quieres, otras cosas que evitas (kiwi, melocotón…). Se guarda en el móvil (`localStorage`). Si quieres, puedes **iniciar sesión** (correo y contraseña o Google) y entonces alergias, historial y foto se guardan también en tu cuenta para recuperarlos en otro móvil. Las cuentas van con Firebase (proyecto `applergys`): Authentication para el acceso y Firestore para los datos, en el documento `users/{uid}`, que según las reglas solo puede leer y escribir su dueño. Sin iniciar sesión todo sigue solo en el móvil.
 2. **Escanear:** la cámara lee códigos EAN-13, EAN-8, UPC-A y UPC-E. Usa el lector nativo del navegador cuando existe (Chrome en Android) y, si no (iPhone), el lector [ZXing](https://github.com/zxing-js/library), que se descarga solo la primera vez. El código tiene que leerse igual dos veces y tener bien el dígito de control, para evitar lecturas falsas. Si la cámara en directo no lo pilla, se puede **leer el código de una foto** (prueba la foto girada en las cuatro posiciones) o escribir los números.
-3. **Consulta:** busca el producto en [Open Food Facts](https://es.openfoodfacts.org), una base de datos abierta y colaborativa con muchísimos productos españoles (Hacendado, etc.). **Solo se envía el número del código de barras**, nunca las alergias.
+3. **Consulta:** busca el producto en [Open Food Facts](https://es.openfoodfacts.org), una base de datos abierta y colaborativa con muchísimos productos españoles (Hacendado, etc.). **Solo se envía el código de barras o el nombre que buscas**, nunca las alergias.
 4. **Veredicto:**
-   - **Puedes comerlo** — no lleva nada de lo tuyo, ni en ingredientes ni en trazas.
-   - **Con cuidado** — solo puede tener trazas, y tu perfil dice que las toleras.
-   - **No lo comas** — lleva algo tuyo, o tiene trazas y tú no las toleras.
-   - **Parece que sí** — los ingredientes salen de leer una foto y no se ve nada tuyo; como la lectura automática puede fallar, pide comprobarlo en el envase.
-   - **No lo sabemos** — no hay ingredientes ni foto legible. Nunca se da por bueno un producto sin datos.
+   - **No encontramos tus alérgenos** (verde): no aparecen ni en ingredientes ni en trazas.
+   - **Puede tener trazas** (amarillo): solo hay aviso de trazas y tu perfil dice que las toleras. Si no las toleras, sale en rojo.
+   - **Lleva…** (rojo): lleva algo tuyo.
+   - **No los vemos, pero compáralo** (amarillo): los datos salen de leer una foto o de una ficha que elegiste a mano.
+   - **Faltan datos** (gris): no hay ingredientes ni foto legible. Nunca se da por bueno un producto sin datos.
 
    Siempre dice el motivo («Lleva gluten — en los ingredientes: trigo, cebada»; «Puede tener trazas de leche — la etiqueta dice “Puede contener trazas de…”»), enseña los ingredientes con tus alérgenos resaltados y guarda un historial de lo escaneado.
 
 ## Para cubrir el máximo de productos
 
+- **Buscador por nombre y marca:** usa el índice de búsqueda de Open Food Facts y tolera erratas y tildes.
+- **Código que no está:** los códigos de un mismo fabricante empiezan igual, así que la app deduce la marca y propone productos suyos. El que elijas se recuerda para ese código.
+- **Ficha vacía:** propone productos parecidos que sí tienen ingredientes.
 - **Ingredientes en cualquier idioma:** Open Food Facts traduce cada ingrediente a un nombre estándar (`en:wheat-flour`, `en:butter`…). La app lo usa, así que entiende productos etiquetados en francés, portugués, italiano…
 - **Foto de la etiqueta:** muchos productos tienen subida la foto de los ingredientes pero nadie la ha pasado a texto. La app la lee sola con OCR ([Tesseract.js](https://github.com/naptha/tesseract.js), se descarga la primera vez), probándola girada si hace falta.
 - **Tu propia foto:** si el producto no está en la base de datos o su foto no se lee, puedes hacer una foto de la lista de ingredientes. Queda guardada en el historial del móvil.
